@@ -16,12 +16,11 @@ type
     N3: TMenuItem;
     N4: TMenuItem;
     N5: TMenuItem;
-    procedure Button1Click(Sender: TObject);
-    procedure Button4Click(Sender: TObject);
     procedure N5Click(Sender: TObject);
     procedure N1Click(Sender: TObject);
     procedure N2Click(Sender: TObject);
     procedure N3Click(Sender: TObject);
+    procedure N4Click(Sender: TObject);
   private
     { Private declarations }
   public
@@ -37,35 +36,35 @@ uses Unit2, Unit6, Unit7;
 
 {$R *.dfm}
 
-procedure TForm1.Button1Click(Sender: TObject);
-begin
-Form2.show;
-
-end;
-
-procedure TForm1.Button4Click(Sender: TObject);
-begin
-Form1.Close;
-end;
-
-procedure TForm1.N5Click(Sender: TObject);
-begin
-Form1.close;
-end;
-
 procedure TForm1.N1Click(Sender: TObject);
 begin
-Form2.show;
+  Hide;
+  Form2.Show;
 end;
 
 procedure TForm1.N2Click(Sender: TObject);
 begin
-Form6.show;
+  Hide;
+  Form6.Show;
 end;
 
 procedure TForm1.N3Click(Sender: TObject);
 begin
-Form7.show;
+  Hide;
+  Form7.Show;
+end;
+
+procedure TForm1.N4Click(Sender: TObject);
+begin
+  MessageDlg('Программа "Учет и контроль земельных участков".' + #13#10 +
+    'Предназначена для учета земельных участков, их собственников, ' +
+    'культур, состояния полей и результатов химического анализа.',
+    mtInformation, [mbOK], 0);
+end;
+
+procedure TForm1.N5Click(Sender: TObject);
+begin
+  Close;
 end;
 
 end.

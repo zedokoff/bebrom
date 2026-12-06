@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, DBCtrls, Mask;
+  Dialogs, StdCtrls, DBCtrls, Mask, DB;
 
 type
   TDobavlen = class(TForm)
@@ -24,11 +24,13 @@ type
     Button1: TButton;
     DBCheckBox1: TDBCheckBox;
     Label1: TLabel;
-    DBComboBox1: TDBComboBox;
-    DBComboBox2: TDBComboBox;
-    DBComboBox3: TDBComboBox;
-    DBComboBox4: TDBComboBox;
+    DBComboBox1: TDBLookupComboBox;
+    DBComboBox2: TDBLookupComboBox;
+    DBComboBox3: TDBLookupComboBox;
+    DBComboBox4: TDBLookupComboBox;
+    procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);
+    procedure FormShow(Sender: TObject);
   private
     { Private declarations }
   public
@@ -40,13 +42,35 @@ var
 
 implementation
 
-uses Dm, Unit3, Unit2, Unit1, Unit4;
+uses Dm;
 
 {$R *.dfm}
 
+procedure TDobavlen.FormShow(Sender: TObject);
+begin
+  if not DataModule4.Glavnai.Active then
+    Exit;
+  if not (DataModule4.Glavnai.State in [dsEdit, dsInsert]) then
+    DataModule4.Glavnai.Append;
+end;
+
+procedure TDobavlen.Button1Click(Sender: TObject);
+begin
+  try
+    DataModule4.Glavnai.Post;
+    ModalResult := mrOk;
+  except
+    on E: Exception do
+      MessageDlg('Ошибка сохранения записи: ' + E.Message,
+        mtError, [mbOK], 0);
+  end;
+end;
+
 procedure TDobavlen.Button2Click(Sender: TObject);
 begin
-Form3.show;
+  if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
+    DataModule4.Glavnai.Cancel;
+  ModalResult := mrCancel;
 end;
 
 end.

@@ -1,14 +1,11 @@
 object DataModule4: TDataModule4
   OldCreateOrder = False
-  Left = 1074
-  Top = 238
-  Height = 493
-  Width = 528
+  OnCreate = DataModuleCreate
+  Left = 432
+  Top = 190
+  Height = 420
+  Width = 520
   object ADOConnection1: TADOConnection
-    Connected = True
-    ConnectionString = 
-      'Provider=Microsoft.Jet.OLEDB.4.0;Data Source='#1059#1095#1077#1090' '#1080' '#1082#1086#1085#1090#1088#1086#1083#1100' '#1079#1077#1084 +
-      #1077#1083#1100#1085#1099#1093' '#1091#1095#1072#1089#1090#1082#1086#1074'.mdb;Persist Security Info=False'
     LoginPrompt = False
     Mode = cmShareDenyNone
     Provider = 'Microsoft.Jet.OLEDB.4.0'
@@ -16,16 +13,13 @@ object DataModule4: TDataModule4
     Top = 16
   end
   object Glavnai: TADOTable
-    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
-    MasterSource = Kyltyra_sors
     TableName = #1048#1085#1092#1086#1088#1084#1072#1094#1099#1103' '#1086' '#1087#1086#1083#1077
     Left = 32
     Top = 64
   end
   object Kyltyra: TADOTable
-    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     TableName = #1050#1091#1083#1100#1090#1091#1088#1072
@@ -33,7 +27,6 @@ object DataModule4: TDataModule4
     Top = 120
   end
   object Raion: TADOTable
-    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     TableName = #1056#1072#1081#1086#1085#1099
@@ -41,7 +34,6 @@ object DataModule4: TDataModule4
     Top = 176
   end
   object Cobstvenik_KFX: TADOTable
-    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     TableName = #1057#1086#1073#1089#1090#1074#1077#1085#1080#1082' '#1050#1060#1061
@@ -49,7 +41,6 @@ object DataModule4: TDataModule4
     Top = 224
   end
   object Costoinie: TADOTable
-    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     TableName = #1057#1086#1089#1090#1086#1103#1085#1080#1077
@@ -57,7 +48,6 @@ object DataModule4: TDataModule4
     Top = 272
   end
   object Xim_analis: TADOTable
-    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     TableName = #1061#1080#1084#1080#1095#1077#1089#1082#1080#1081' '#1040#1085#1072#1083#1080#1079
@@ -105,11 +95,11 @@ object DataModule4: TDataModule4
     Left = 384
     Top = 64
   end
-  object Zapros: TADOTable
-    Active = True
+  object Zapros: TADOQuery
     Connection = ADOConnection1
+    CursorLocation = clUseClient
     CursorType = ctStatic
-    TableName = 'Zapros'
+    Parameters = <>
     Left = 304
     Top = 128
   end
