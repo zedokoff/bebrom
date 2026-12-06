@@ -28,8 +28,6 @@ int   rows_count(Rows *r);
 int   rows_cols(Rows *r);
 const wchar_t *rows_cell(Rows *r, int row, int col);
 
-/* Сырой SQL-запрос со списком полей (для Zapros) */
-Rows *db_query_rows(const wchar_t *sql, int ncols);
 Rows *db_query_pole(const wchar_t *filter);
 
 /* доступ к справочникам для combobox */

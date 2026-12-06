@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, jpeg, ExtCtrls, Menus;
+  Dialogs, jpeg, ExtCtrls, Menus;
 
 type
   TForm1 = class(TForm)

@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, ExtCtrls, DBCtrls, Buttons, StdCtrls, Grids, DBGrids, DB;
+  Dialogs, ExtCtrls, Buttons, StdCtrls, Grids, DBGrids, DB;
 
 type
   TForm3 = class(TForm)
@@ -39,7 +39,7 @@ var
 
 implementation
 
-uses Dm, Unit1, Unit2, Unit5;
+uses Dm, Unit2, Unit5;
 
 {$R *.dfm}
 
