@@ -1,0 +1,5 @@
+# Артефакты сборки Win32-версии
+native/*.obj
+native/*.pdb
+native/*.o
+native/P1*.exe
