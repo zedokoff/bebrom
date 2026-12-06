@@ -1,5 +1,17 @@
 # Артефакты сборки Win32-версии
-native/*.obj
-native/*.pdb
-native/*.o
-native/P1*.exe
+*.obj
+*.o
+*.pdb
+
+# Артефакты Delphi
+*.dcu
+*.ddp
+*.~pas
+*.~dfm
+*.~dpr
+*.~ddp
+*.identcache
+*.dproj.local
+
+# Служебный файл блокировки Access (появляется при работе с базой)
+*.ldb

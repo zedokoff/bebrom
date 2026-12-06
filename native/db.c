@@ -263,8 +263,6 @@ Rows *db_query_pole(const wchar_t *filter) {
     return out;
 }
 
-Rows *db_query_rows(const wchar_t *sql, int ncols) { return read_all(sql, ncols); }
-
 /* ---------- таблицы-справочники ---------- */
 
 static Rows *cache[TBL_COUNT];
