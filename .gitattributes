@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Исходники Delphi 7 в кодировке cp1251 - не конвертировать
+*.pas  -text
+*.dpr  -text
+*.dfm  binary
+*.dof  -text
