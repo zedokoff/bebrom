@@ -84,17 +84,6 @@ object DataModule4: TDataModule4
     Left = 104
     Top = 328
   end
-  object ADOQuery1: TADOQuery
-    Connection = ADOConnection1
-    Parameters = <>
-    Left = 304
-    Top = 64
-  end
-  object DataSource1: TDataSource
-    DataSet = ADOQuery1
-    Left = 384
-    Top = 64
-  end
   object Zapros: TADOQuery
     Connection = ADOConnection1
     CursorLocation = clUseClient

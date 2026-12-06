@@ -6,8 +6,8 @@ set -e
 cd "$(dirname "$0")"
 ZIG="python3 -m ziglang"
 $ZIG cc -target x86-windows-gnu -O2 -municode \
-    -o Project1.exe \
+    -o ../Project1.exe \
     win32.c db.c main.c \
     -lcomctl32 -lole32 -loleaut32 -luuid -lgdi32 -luser32 -lshell32 \
     -Wl,--subsystem,windows
-echo "OK: native/Project1.exe"
+echo "OK: Project1.exe (в корне проекта)"

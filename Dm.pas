@@ -3,8 +3,7 @@ unit Dm;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  DB, ADODB;
+  SysUtils, Classes, Forms, Dialogs, DB, ADODB;
 
 const
   { Базовый запрос: поля + расшифровка справочников }
@@ -44,8 +43,6 @@ type
     Cobstvenik: TDataSource;
     Sostoinie_sors: TDataSource;
     Xum_analis_sors: TDataSource;
-    ADOQuery1: TADOQuery;
-    DataSource1: TDataSource;
     Zapros: TADOQuery;
     Zapros_sors: TDataSource;
     procedure DataModuleCreate(Sender: TObject);
