@@ -35,6 +35,7 @@ const wchar_t *ui_exe_dir(void);
 
 void ui_label(HWND parent, const wchar_t *text, int x, int y, int w, int h);
 void ui_edit(HWND parent, int id, const wchar_t *text, int x, int y, int w, int h, int multiline);
+void ui_edit_num(HWND parent, int id, const wchar_t *text, int x, int y, int w, int h);
 void ui_button(HWND parent, int id, const wchar_t *text, int x, int y, int w, int h);
 void ui_check(HWND parent, int id, const wchar_t *text, int x, int y, int w, int h);
 void ui_combo(HWND parent, int id, int x, int y, int w, int h);
