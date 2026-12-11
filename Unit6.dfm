@@ -166,7 +166,7 @@ object Form6: TForm6
     Height = 33
     Caption = #1059#1076#1072#1083#1080#1090#1100
     TabOrder = 7
-    OnClick = Button3Click
+    OnClick = Button4Click
   end
   object Button4: TButton
     Left = 440
@@ -175,6 +175,6 @@ object Form6: TForm6
     Height = 33
     Caption = #1053#1072#1079#1072#1076
     TabOrder = 8
-    OnClick = Button4Click
+    OnClick = Button3Click
   end
 end
