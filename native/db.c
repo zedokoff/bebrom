@@ -35,6 +35,9 @@ static void set_err(const wchar_t *what, HRESULT hr) {
     swprintf(g_err, 1024, L"%ls (код 0x%08X)", what, (unsigned)hr);
 }
 
+/* В vinvoke передаём EXCEPINFO, чтобы при ошибке Invoke (например,
+   при сбое SQL-запроса Jet) вытащить настоящий текст ошибки ADO
+   вместо безликого «код 0x80020009». */
 static HRESULT vinvoke(IDispatch *d, const wchar_t *name, WORD flags,
                        VARIANT *args, int nargs, VARIANT *out) {
     DISPID id;
@@ -45,9 +48,18 @@ static HRESULT vinvoke(IDispatch *d, const wchar_t *name, WORD flags,
     dp.rgvarg = args; dp.cArgs = nargs;
     if (flags & DISPATCH_PROPERTYPUT) { dp.rgdispidNamedArgs = &id; dp.cNamedArgs = 1; }
     VARIANT res; VariantInit(&res);
-    hr = IDispatch_Invoke(d, id, &IID_NULL, LOCALE_USER_DEFAULT, flags, &dp, &res, NULL, NULL);
+    EXCEPINFO exc; memset(&exc, 0, sizeof(exc));
+    hr = IDispatch_Invoke(d, id, &IID_NULL, LOCALE_USER_DEFAULT, flags, &dp, &res, &exc, NULL);
     if (SUCCEEDED(hr)) { if (out) *out = res; else VariantClear(&res); }
-    else VariantClear(&res);
+    else {
+        if (exc.bstrDescription)
+            swprintf(g_err, 1024, L"%ls: %ls (код 0x%08X)", name,
+                     exc.bstrDescription, (unsigned)hr);
+        else
+            set_err(name, hr);
+        SysFreeString(exc.bstrDescription);
+        VariantClear(&res);
+    }
     return hr;
 }
 
@@ -131,7 +143,9 @@ static IDispatch *exec_sql(const wchar_t *sql) {
     VARIANT res; VariantInit(&res);
     HRESULT hr = vmcall(g_conn, L"Execute", a, 1, &res);
     SysFreeString(vs.bstrVal);
-    if (FAILED(hr)) { set_err(L"Ошибка выполнения запроса", hr); VariantClear(&res); return NULL; }
+    /* при сбое vinvoke уже положил в g_err настоящий текст ошибки ADO
+       (из EXCEPINFO), его не перезаписываем */
+    if (FAILED(hr)) { VariantClear(&res); return NULL; }
     IDispatch *rs = res.pdispVal;
     if (rs) IDispatch_AddRef(rs);
     VariantClear(&res);
@@ -334,8 +348,39 @@ static int run(const wchar_t *sql, int table_to_drop) {
     return 1;
 }
 
+/* ---------- валидация числовых полей ---------- */
+
+/* Номер_Поля, Площадь_Sкм2 и Площадь_Sга в базе - целые числа (LONG).
+   Раньше их текст подставлялся в SQL без кавычек и без проверки, и любая
+   опечатка ("5а", "поле 5", "13 ") ломала INSERT/UPDATE с малопонятной
+   ошибкой Jet. Теперь проверяем до отправки в базу. */
+static int int_field_ok(const wchar_t *text) {
+    if (!text || !*text) return 1;                 /* пусто = Null, допустимо */
+    const wchar_t *s = text;
+    while (*s == L' ' || *s == L'\t') s++;         /* пропускаем пробелы слева */
+    if (*s == L'-' || *s == L'+') s++;             /* знак допустим */
+    const wchar_t *d = s;
+    while (*d >= L'0' && *d <= L'9') d++;          /* сами цифры */
+    if (d == s) return 0;                          /* нет ни одной цифры */
+    while (*d == L' ' || *d == L'\t') d++;         /* допускаем пробелы справа */
+    return *d == 0;
+}
+
+/* Проверить, что числовое поле - целое число; при ошибке положить
+   в g_err понятное сообщение и вернуть 0. */
+static int check_int_fields(const wchar_t *nomer, const wchar_t *what) {
+    if (int_field_ok(nomer)) return 1;
+    swprintf(g_err, 1024,
+        L"%ls должно быть целым числом (например, 13).\n"
+        L"Вы ввели: «%ls».", what, nomer ? nomer : L"");
+    return 0;
+}
+
 int db_pole_insert(const wchar_t *kad, const wchar_t *nomer, const wchar_t *pl_km,
                    const wchar_t *pl_ga, int zanyato, int kul, int sobst, int sost, int raion) {
+    if (!check_int_fields(nomer, L"Номер поля") ||
+        !check_int_fields(pl_km, L"Площадь, кв.м") ||
+        !check_int_fields(pl_ga, L"Площадь, га")) return 0;
     wchar_t k[400], n[400], a[400], b[400], sql[2600];
     esc(k, 400, kad); esc(n, 400, nomer); esc(a, 400, pl_km); esc(b, 400, pl_ga);
     swprintf(sql, 2600,
@@ -349,6 +394,9 @@ int db_pole_insert(const wchar_t *kad, const wchar_t *nomer, const wchar_t *pl_k
 
 int db_pole_update(int id, const wchar_t *kad, const wchar_t *nomer, const wchar_t *pl_km,
                    const wchar_t *pl_ga, int zanyato, int kul, int sobst, int sost, int raion) {
+    if (!check_int_fields(nomer, L"Номер поля") ||
+        !check_int_fields(pl_km, L"Площадь, кв.м") ||
+        !check_int_fields(pl_ga, L"Площадь, га")) return 0;
     wchar_t k[400], n[400], a[400], b[400], sql[2600];
     esc(k, 400, kad); esc(n, 400, nomer); esc(a, 400, pl_km); esc(b, 400, pl_ga);
     swprintf(sql, 2600,
@@ -367,6 +415,7 @@ int db_pole_delete(int id) {
 }
 
 int db_him_insert(const wchar_t *nomer, const wchar_t *kad, const wchar_t *him, const wchar_t *zakl) {
+    if (!check_int_fields(nomer, L"Номер поля")) return 0;
     wchar_t n[400], k[400], h[800], z[800], sql[3000];
     esc(n, 400, nomer); esc(k, 400, kad); esc(h, 800, him); esc(z, 800, zakl);
     swprintf(sql, 3000,
@@ -376,6 +425,7 @@ int db_him_insert(const wchar_t *nomer, const wchar_t *kad, const wchar_t *him, 
 }
 
 int db_him_update(int id, const wchar_t *nomer, const wchar_t *kad, const wchar_t *him, const wchar_t *zakl) {
+    if (!check_int_fields(nomer, L"Номер поля")) return 0;
     wchar_t n[400], k[400], h[800], z[800], sql[3000];
     esc(n, 400, nomer); esc(k, 400, kad); esc(h, 800, him); esc(z, 800, zakl);
     swprintf(sql, 3000,

@@ -60,6 +60,15 @@ void ui_edit(HWND parent, int id, const wchar_t *text, int x, int y, int w, int 
     SendMessageW(hw, WM_SETFONT, (WPARAM)g_font, TRUE);
 }
 
+/* Поле, в которое можно вводить только цифры (ES_NUMBER) - для целочисленных
+   колонок базы (Номер поля, Площадь и т.п.), чтобы опечатка не ломала SQL. */
+void ui_edit_num(HWND parent, int id, const wchar_t *text, int x, int y, int w, int h) {
+    HWND hw = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", text,
+                              WS_CHILD | WS_VISIBLE | ES_LEFT | ES_NUMBER,
+                              x, y, w, h, parent, (HMENU)(INT_PTR)id, g_hInst, NULL);
+    SendMessageW(hw, WM_SETFONT, (WPARAM)g_font, TRUE);
+}
+
 void ui_button(HWND parent, int id, const wchar_t *text, int x, int y, int w, int h) {
     HWND hw = CreateWindowExW(0, L"BUTTON", text, WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
                               x, y, w, h, parent, (HMENU)(INT_PTR)id, g_hInst, NULL);
@@ -243,7 +252,7 @@ int ui_form_modal(Form *f) {
     ShowWindow(f->hwnd, SW_SHOW);
     SetForegroundWindow(f->hwnd);
     MSG msg;
-    while (!f->done && GetMessageW(&msg, NULL, 0, 0)) {
+    while (!f->done && GetMessageW(&msg, NULL, 0, 0) > 0) {
         if (!IsDialogMessageW(f->hwnd, &msg)) {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
@@ -263,7 +272,7 @@ void ui_form_done(Form *f, int result) {
 
 void ui_message_loop(void) {
     MSG msg;
-    while (GetMessageW(&msg, NULL, 0, 0)) {
+    while (GetMessageW(&msg, NULL, 0, 0) > 0) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

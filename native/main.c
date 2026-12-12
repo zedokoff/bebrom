@@ -432,7 +432,7 @@ static Form *build_main(void) {
     ui_button(h, ID_MENU_HIM,   L"Агр. Анализ", 28, 130, 240, 48);
     ui_button(h, ID_MENU_USERS, L"Пользователи", 28, 190, 240, 48);
     ui_button(h, ID_MENU_ABOUT, L"О программе", 28, 250, 240, 48);
-    ui_button(h, ID_MENU_EXIT,  L"Закрыть", 28, 310, 240, 48);
+    ui_button(h, ID_MENU_EXIT, L"Закрыть", 28, 310, 240, 48);
     ui_label(h, L"Выберите раздел.", 300, 70, 480, 22);
     ui_label(h, L"Данные берутся из файла", 300, 104, 480, 22);
     ui_label(h, L"\"Учет и контроль земельных участков.mdb\",", 300, 126, 490, 22);
@@ -474,10 +474,15 @@ static Form *build_add(void) {
         L"Кадастровый номер", L"Номер поля", L"Площадь, кв.м", L"Площадь, га",
         L"Занято", L"Культура", L"Состояние", L"Собственник КФХ", L"Район"
     };
-    for (int i = 0; i < 4; i++) {
+    /* Кадастровый номер - текст, остаётся обычным полем */
+    ui_label(h, caps[0], 16, 23, 170, 20);
+    ui_edit(h, ID_FIELDS_BASE + 0, L"", 195, 20, 330, 24, 0);
+    /* Номер поля и обе площади в базе - целые числа: ввод только цифр,
+       чтобы опечатка не ломала INSERT/UPDATE */
+    for (int i = 1; i <= 3; i++) {
         int top = 20 + i * 34;
         ui_label(h, caps[i], 16, top + 3, 170, 20);
-        ui_edit(h, ID_FIELDS_BASE + i, L"", 195, top, 330, 24, 0);
+        ui_edit_num(h, ID_FIELDS_BASE + i, L"", 195, top, 330, 24);
     }
     ui_label(h, caps[4], 16, 156, 170, 20);
     ui_check(h, ID_ZANYATO, L"Да", 195, 152, 120, 24);
@@ -514,7 +519,11 @@ static Form *build_himedit(void) {
     Form *f = ui_form_new(L"Запись анализа", 540, 300, (FormHandlers){ himedit_cmd, 0, 0 });
     HWND h = ui_form_hwnd(f);
     const wchar_t *caps[4] = { L"Номер поля", L"Кадастровый номер", L"Химический анализ", L"Заключение" };
-    for (int i = 0; i < 4; i++) {
+    /* Номер поля в базе - целое число: разрешаем только цифры,
+       чтобы "5а"/"поле 5" не ломали INSERT */
+    ui_label(h, caps[0], 16, 24, 160, 20);
+    ui_edit_num(h, ID_HM_FIELDS + 0, L"", 185, 20, 330, 26);
+    for (int i = 1; i < 4; i++) {
         int top = 20 + i * 38;
         ui_label(h, caps[i], 16, top + 4, 160, 20);
         ui_edit(h, ID_HM_FIELDS + i, L"", 185, top, 330, 26, 0);
