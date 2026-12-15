@@ -1,8 +1,6 @@
 object DataModule4: TDataModule4
   OldCreateOrder = False
   OnCreate = DataModuleCreate
-  Left = 432
-  Top = 190
   Height = 420
   Width = 520
   object ADOConnection1: TADOConnection
@@ -86,7 +84,6 @@ object DataModule4: TDataModule4
   end
   object Zapros: TADOQuery
     Connection = ADOConnection1
-    CursorLocation = clUseClient
     CursorType = ctStatic
     Parameters = <>
     Left = 304
