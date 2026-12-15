@@ -4,7 +4,7 @@
 
 /* Таблицы программы */
 enum {
-    TBL_POLE = 0,      /* Информацыя о поле */
+    TBL_POLE = 0,      /* Информация о поле */
     TBL_KULTURA,
     TBL_RAION,
     TBL_SOBSTVENIK,

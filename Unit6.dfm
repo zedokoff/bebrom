@@ -30,7 +30,8 @@ object Form6: TForm6
     Columns = <
       item
         Expanded = False
-        FieldName = #1053#1086#1084#1077#1088'_'#1055#1086#1083#1103
+        FieldName = NomerPolyaShow
+        Title.Caption = #1053#1086#1084#1077#1088' '#1087#1086#1083#1103
         Width = 95
         Visible = True
       end
@@ -66,13 +67,16 @@ object Form6: TForm6
     Font.Style = []
     ParentFont = False
   end
-  object DBEdit1: TDBEdit
+  object DBLookupComboBox1: TDBLookupComboBox
     Left = 200
     Top = 272
     Width = 431
     Height = 23
     DataField = #1053#1086#1084#1077#1088'_'#1055#1086#1083#1103
     DataSource = DataModule4.Xum_analis_sors
+    KeyField = 'Id_'#1055#1086#1083#1103
+    ListField = #1053#1086#1084#1077#1088'_'#1087#1086#1083#1103
+    ListSource = DataModule4.Glavnai_sors
     TabOrder = 1
   end
   object Label2: TLabel

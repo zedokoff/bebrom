@@ -30,6 +30,7 @@ type
     procedure Button3Click(Sender: TObject);
     procedure Button4Click(Sender: TObject);
     procedure Edit1Change(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
   private
     { Private declarations }
   public
@@ -44,6 +45,19 @@ implementation
 uses Dm, Unit1;
 
 {$R *.dfm}
+
+procedure TForm7.FormCreate(Sender: TObject);
+var
+  I: Integer;
+begin
+  { в базе столбец мог называтьс€ Ђќрганизацы€ї (старое им€) или
+    Ђќрганизаци€ї (новое); приводим прив€зки к фактическому имени }
+  DBEdit5.DataField := DataModule4.OrgColumn;
+  for I := 0 to DBGrid1.Columns.Count - 1 do
+    if (DBGrid1.Columns[I].FieldName = 'ќрганизаци€') or
+       (DBGrid1.Columns[I].FieldName = 'ќрганизацы€') then
+      DBGrid1.Columns[I].FieldName := DataModule4.OrgColumn;
+end;
 
 procedure TForm7.Button2Click(Sender: TObject);
 begin

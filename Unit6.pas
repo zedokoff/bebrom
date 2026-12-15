@@ -13,7 +13,7 @@ type
     Label3: TLabel;
     Label4: TLabel;
     DBGrid1: TDBGrid;
-    DBEdit1: TDBEdit;
+    DBLookupComboBox1: TDBLookupComboBox;
     DBEdit2: TDBEdit;
     DBEdit3: TDBEdit;
     DBEdit4: TDBEdit;
@@ -40,6 +40,7 @@ uses Dm, Unit1;
 
 {$R *.dfm}
 
+{ «Добавить» }
 procedure TForm6.Button1Click(Sender: TObject);
 begin
   if not DataModule4.Xim_analis.Active then
@@ -47,17 +48,45 @@ begin
     MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
     Exit;
   end;
-  DataModule4.Xim_analis.Append;
-  DBEdit1.SetFocus;
+  if DataModule4.Glavnai.IsEmpty then
+  begin
+    MessageDlg('Сначала добавьте хотя бы один участок в разделе «Участки»,' +
+      #13#10 + 'затем указывайте его номер в химическом анализе.',
+      mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  try
+    DataModule4.Xim_analis.Append;
+  except
+    on E: Exception do
+    begin
+      MessageDlg('Не удалось добавить запись: ' + E.Message,
+        mtError, [mbOK], 0);
+      Exit;
+    end;
+  end;
+  DBLookupComboBox1.SetFocus;
 end;
 
+{ «Изменить» }
 procedure TForm6.Button2Click(Sender: TObject);
 begin
+  if not DataModule4.Xim_analis.Active then
+  begin
+    MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
+    Exit;
+  end;
+  if DataModule4.Xim_analis.IsEmpty then
+  begin
+    MessageDlg('Нет записей для изменения.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
   if not (DataModule4.Xim_analis.State in [dsEdit, dsInsert]) then
     DataModule4.Xim_analis.Edit;
-  DBEdit1.SetFocus;
+  DBLookupComboBox1.SetFocus;
 end;
 
+{ «Удалить» }
 procedure TForm6.Button4Click(Sender: TObject);
 begin
   if not DataModule4.Xim_analis.Active or DataModule4.Xim_analis.IsEmpty then
@@ -77,17 +106,47 @@ begin
   end;
 end;
 
+{ «Назад» — сохраняет запись и возвращает на главную форму }
 procedure TForm6.Button3Click(Sender: TObject);
+var
+  Kad: string;
 begin
-  try
-    if DataModule4.Xim_analis.State in [dsEdit, dsInsert] then
-      DataModule4.Xim_analis.Post;
-  except
-    on E: Exception do
+  if DataModule4.Xim_analis.State in [dsEdit, dsInsert] then
+  begin
+    { Номер поля выбирается из списка; в таблицу при этом записывается
+      код участка (Id_Поля), который требует связь между таблицами }
+    if DataModule4.Xim_analis.FieldByName('Номер_Поля').IsNull then
     begin
-      MessageDlg('Ошибка сохранения записи: ' + E.Message,
-        mtError, [mbOK], 0);
+      if MessageDlg('Номер поля не выбран.' + #13#10 +
+        'Вернуться, не сохраняя запись?', mtConfirmation,
+        [mbYes, mbNo], 0) = mrYes then
+      begin
+        DataModule4.Xim_analis.Cancel;
+        Hide;
+        Form1.Show;
+      end
+      else
+        DBLookupComboBox1.SetFocus;
       Exit;
+    end;
+    { Кадастровый номер, если не введён, берём из карточки участка }
+    if DataModule4.Glavnai.Locate('Id_Поля',
+      DataModule4.Xim_analis.FieldByName('Номер_Поля').AsInteger, []) then
+    begin
+      Kad := DataModule4.Xim_analis.FieldByName('Кадастровый_номер').AsString;
+      if Trim(Kad) = '' then
+        DataModule4.Xim_analis.FieldByName('Кадастровый_номер').AsString :=
+          DataModule4.Glavnai.FieldByName('Кадастровый_номер').AsString;
+    end;
+    try
+      DataModule4.Xim_analis.Post;
+    except
+      on E: Exception do
+      begin
+        MessageDlg('Ошибка сохранения записи: ' + E.Message,
+          mtError, [mbOK], 0);
+        Exit;
+      end;
     end;
   end;
   Hide;

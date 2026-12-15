@@ -13,7 +13,7 @@ object DataModule4: TDataModule4
   object Glavnai: TADOTable
     Connection = ADOConnection1
     CursorType = ctStatic
-    TableName = #1048#1085#1092#1086#1088#1084#1072#1094#1099#1103' '#1086' '#1087#1086#1083#1077
+    TableName = #1048#1085#1092#1086#1088#1084#1072#1094#1080#1103' '#1086' '#1087#1086#1083#1077
     Left = 32
     Top = 64
   end

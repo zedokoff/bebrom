@@ -11,6 +11,7 @@ object Form7: TForm7
   Font.Name = 'Tahoma'
   Font.Style = []
   OldCreateOrder = False
+  OnCreate = FormCreate
   Position = poScreenCenter
   PixelsPerInch = 96
   TextHeight = 13
@@ -54,7 +55,7 @@ object Form7: TForm7
       end
       item
         Expanded = False
-        FieldName = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1099#1103
+        FieldName = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
         Width = 160
         Visible = True
       end>
@@ -186,7 +187,7 @@ object Form7: TForm7
     Top = 440
     Width = 413
     Height = 23
-    DataField = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1099#1103
+    DataField = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
     DataSource = DataModule4.Cobstvenik
     TabOrder = 6
   end
