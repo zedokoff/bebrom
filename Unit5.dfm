@@ -170,15 +170,15 @@ object Dobavlen: TDobavlen
   end
   object DBCheckBox1: TDBCheckBox
     Left = 208
-    Top = 180
+    Top = 181
     Width = 97
     Height = 25
     Caption = #1047#1072#1085#1103#1090#1086
     DataField = #1047#1072#1085#1103#1090#1086
     DataSource = DataModule4.Glavnai_sors
     TabOrder = 4
-    ValueChecked = 'True'
-    ValueUnchecked = 'False'
+    ValueChecked = '1'
+    ValueUnchecked = '0'
   end
   object DBComboBox1: TDBLookupComboBox
     Left = 208
