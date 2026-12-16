@@ -1,4 +1,4 @@
-program Project1;
+п»ї    program Project1;
 
 uses
   Forms,
@@ -14,13 +14,13 @@ uses
 
 begin
   Application.Initialize;
-  { Модуль данных создаем первым, чтобы формы находили его при загрузке }
-  AApplication.CreateForm(TDataModule4, DataModule4);
-  AApplication.CreateForm(TForm1, Form1);
-  AApplication.CreateForm(TForm2, Form2);
-  AApplication.CreateForm(TForm3, Form3);
+  { Data module must be created first, other forms use it }
+  Application.CreateForm(TDataModule4, DataModule4);
+  Application.CreateForm(TForm1, Form1);
+  Application.CreateForm(TForm2, Form2);
+  Application.CreateForm(TForm3, Form3);
   Application.CreateForm(TDobavlen, Dobavlen);
   Application.CreateForm(TForm6, Form6);
   Application.CreateForm(TForm7, Form7);
-  ication.Run;
+  Application.Run;
 end.
