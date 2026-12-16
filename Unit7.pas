@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, DBCtrls, Grids, DBGrids, DB;
+  Dialogs, StdCtrls, DBCtrls, Grids, DBGrids, DB, Mask;
 
 type
   TForm7 = class(TForm)
@@ -31,6 +31,7 @@ type
     procedure Button4Click(Sender: TObject);
     procedure Edit1Change(Sender: TObject);
     procedure FormCreate(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
   private
     { Private declarations }
   public
@@ -45,6 +46,14 @@ implementation
 uses Dm, Unit1;
 
 {$R *.dfm}
+
+procedure TForm7.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  if DataModule4.Cobstvenik_KFX.State in [dsEdit, dsInsert] then
+    DataModule4.Cobstvenik_KFX.Cancel;
+  Action := caHide;
+  Form1.Show;
+end;
 
 procedure TForm7.FormCreate(Sender: TObject);
 var

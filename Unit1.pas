@@ -21,6 +21,7 @@ type
     procedure N2Click(Sender: TObject);
     procedure N3Click(Sender: TObject);
     procedure N4Click(Sender: TObject);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
   private
     { Private declarations }
   public
@@ -35,6 +36,12 @@ implementation
 uses Unit2, Unit6, Unit7;
 
 {$R *.dfm}
+
+procedure TForm1.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := MessageDlg('Выйти из программы?', mtConfirmation,
+    [mbYes, mbNo], 0) = mrYes;
+end;
 
 procedure TForm1.N1Click(Sender: TObject);
 begin

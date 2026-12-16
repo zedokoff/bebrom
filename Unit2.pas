@@ -22,6 +22,7 @@ type
     procedure Button4Click(Sender: TObject);
     procedure Button5Click(Sender: TObject);
     procedure Button6Click(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
   private
     procedure OpenDistrict(Sender: TObject);
   public
@@ -72,6 +73,12 @@ end;
 procedure TForm2.Button6Click(Sender: TObject);
 begin
   Hide;
+  Form1.Show;
+end;
+
+procedure TForm2.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  Action := caHide;
   Form1.Show;
 end;
 

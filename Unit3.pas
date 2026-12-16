@@ -25,6 +25,7 @@ type
     procedure BitBtn5Click(Sender: TObject);
     procedure Button5Click(Sender: TObject);
     procedure FormShow(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
   private
     function DistrictKey: string;
     function FindInZapros(const S: string): Boolean;
@@ -99,6 +100,12 @@ begin
   Val(S, N, Code);
   if Code = 0 then
     Result := DataModule4.Zapros.Locate('Номер_поля', N, []);
+end;
+
+procedure TForm3.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  Action := caHide;
+  Form2.Show;
 end;
 
 procedure TForm3.FormShow(Sender: TObject);

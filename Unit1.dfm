@@ -1,9 +1,9 @@
 object Form1: TForm1
   Left = 167
   Top = 106
-  Width = 766
-  Height = 498
   Caption = #1059#1095#1077#1090' '#1080' '#1082#1086#1085#1090#1088#1086#1083#1100' '#1079#1077#1084#1077#1083#1100#1085#1099#1093' '#1091#1095#1072#1089#1090#1082#1086#1074
+  ClientHeight = 439
+  ClientWidth = 750
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -13,6 +13,7 @@ object Form1: TForm1
   Menu = MainMenu1
   OldCreateOrder = False
   Position = poScreenCenter
+  OnCloseQuery = FormCloseQuery
   PixelsPerInch = 96
   TextHeight = 13
   object Image1: TImage
@@ -24,8 +25,8 @@ object Form1: TForm1
   object Image2: TImage
     Left = 0
     Top = 0
-    Width = 758
-    Height = 452
+    Width = 750
+    Height = 439
     Align = alClient
     Picture.Data = {
       0A544A504547496D6167653FD60700FFD8FFE000104A46494600010100000100
@@ -16080,6 +16081,8 @@ object Form1: TForm1
       DCA12395457F0958F5C28FA556569072D9299EBCB53DD5093D48C95AC344F749
       560608EDDABD5EA6DB46D8A3FFD9}
     Stretch = True
+    ExplicitWidth = 758
+    ExplicitHeight = 452
   end
   object MainMenu1: TMainMenu
     Left = 544

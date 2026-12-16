@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, DBCtrls, Grids, DBGrids, DB;
+  Dialogs, StdCtrls, DBCtrls, Grids, DBGrids, DB, Mask;
 
 type
   TForm6 = class(TForm)
@@ -25,6 +25,7 @@ type
     procedure Button2Click(Sender: TObject);
     procedure Button3Click(Sender: TObject);
     procedure Button4Click(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
   private
     { Private declarations }
   public
@@ -39,7 +40,16 @@ implementation
 uses Dm, Unit1;
 
 {$R *.dfm}
+ procedure TForm6.FormClose(Sender: TObject; var Action: TCloseAction);
+ begin
+   { не оставляем запись в режиме редактирования }
+   if DataModule4.Xim_analis.State in [dsEdit, dsInsert] then
+     DataModule4.Xim_analis.Cancel;
 
+   Action := caHide;               // просто прячем форму
+   if not Application.Terminated then
+     Form1.Show;                   // и показываем предыдущее окно
+ end;
 { «Добавить» }
 procedure TForm6.Button1Click(Sender: TObject);
 begin
@@ -106,7 +116,27 @@ begin
   end;
 end;
 
-{ «Назад» — сохраняет запись и возвращает на главную форму }
+{procedure TForm6.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+
+end;
+
+procedure TForm6.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+
+end;
+
+procedure TForm6.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+
+end;
+
+procedure TForm6.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+
+end;
+
+ «Назад» — сохраняет запись и возвращает на главную форму }
 procedure TForm6.Button3Click(Sender: TObject);
 var
   Kad: string;

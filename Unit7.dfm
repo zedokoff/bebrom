@@ -1,9 +1,9 @@
 object Form7: TForm7
   Left = 150
   Top = 70
-  Width = 620
-  Height = 600
   Caption = #1057#1086#1073#1089#1090#1074#1077#1085#1085#1080#1082#1080' '#1050#1060#1061
+  ClientHeight = 561
+  ClientWidth = 604
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -11,10 +11,92 @@ object Form7: TForm7
   Font.Name = 'Tahoma'
   Font.Style = []
   OldCreateOrder = False
-  OnCreate = FormCreate
   Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  DesignSize = (
+    604
+    561)
   PixelsPerInch = 96
   TextHeight = 13
+  object Label1: TLabel
+    Left = 8
+    Top = 264
+    Width = 128
+    Height = 19
+    Caption = #1055#1086#1080#1089#1082' '#1087#1086' '#1092#1072#1084#1080#1083#1080#1080
+    Font.Charset = RUSSIAN_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Times New Roman'
+    Font.Style = []
+    ParentFont = False
+  end
+  object Label2: TLabel
+    Left = 8
+    Top = 300
+    Width = 63
+    Height = 19
+    Caption = #1060#1072#1084#1080#1083#1080#1103
+    Font.Charset = RUSSIAN_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Times New Roman'
+    Font.Style = []
+    ParentFont = False
+  end
+  object Label3: TLabel
+    Left = 8
+    Top = 336
+    Width = 28
+    Height = 19
+    Caption = #1048#1084#1103
+    Font.Charset = RUSSIAN_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Times New Roman'
+    Font.Style = []
+    ParentFont = False
+  end
+  object Label5: TLabel
+    Left = 8
+    Top = 372
+    Width = 64
+    Height = 19
+    Caption = #1054#1090#1095#1077#1089#1090#1074#1086
+    Font.Charset = RUSSIAN_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Times New Roman'
+    Font.Style = []
+    ParentFont = False
+  end
+  object Label6: TLabel
+    Left = 8
+    Top = 408
+    Width = 56
+    Height = 19
+    Caption = #1058#1077#1083#1077#1092#1086#1085
+    Font.Charset = RUSSIAN_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Times New Roman'
+    Font.Style = []
+    ParentFont = False
+  end
+  object Label7: TLabel
+    Left = 8
+    Top = 444
+    Width = 89
+    Height = 19
+    Caption = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
+    Font.Charset = RUSSIAN_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Times New Roman'
+    Font.Style = []
+    ParentFont = False
+  end
   object DBGrid1: TDBGrid
     Left = 8
     Top = 8
@@ -60,133 +142,55 @@ object Form7: TForm7
         Visible = True
       end>
   end
-  object Label1: TLabel
-    Left = 8
-    Top = 264
-    Width = 170
-    Height = 21
-    Caption = #1055#1086#1080#1089#1082' '#1087#1086' '#1092#1072#1084#1080#1083#1080#1080
-    Font.Charset = RUSSIAN_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -16
-    Font.Name = 'Times New Roman'
-    Font.Style = []
-    ParentFont = False
-  end
   object Edit1: TEdit
     Left = 180
     Top = 260
     Width = 220
-    Height = 23
+    Height = 21
     TabOrder = 1
     OnChange = Edit1Change
-  end
-  object Label2: TLabel
-    Left = 8
-    Top = 300
-    Width = 160
-    Height = 21
-    Caption = #1060#1072#1084#1080#1083#1080#1103
-    Font.Charset = RUSSIAN_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -16
-    Font.Name = 'Times New Roman'
-    Font.Style = []
-    ParentFont = False
   end
   object DBEdit1: TDBEdit
     Left = 180
     Top = 296
     Width = 413
-    Height = 23
+    Height = 21
     DataField = #1060#1072#1084#1080#1083#1080#1103
     DataSource = DataModule4.Cobstvenik
     TabOrder = 2
-  end
-  object Label3: TLabel
-    Left = 8
-    Top = 336
-    Width = 160
-    Height = 21
-    Caption = #1048#1084#1103
-    Font.Charset = RUSSIAN_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -16
-    Font.Name = 'Times New Roman'
-    Font.Style = []
-    ParentFont = False
   end
   object DBEdit2: TDBEdit
     Left = 180
     Top = 332
     Width = 413
-    Height = 23
+    Height = 21
     DataField = #1048#1084#1103
     DataSource = DataModule4.Cobstvenik
     TabOrder = 3
-  end
-  object Label5: TLabel
-    Left = 8
-    Top = 372
-    Width = 160
-    Height = 21
-    Caption = #1054#1090#1095#1077#1089#1090#1074#1086
-    Font.Charset = RUSSIAN_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -16
-    Font.Name = 'Times New Roman'
-    Font.Style = []
-    ParentFont = False
   end
   object DBEdit3: TDBEdit
     Left = 180
     Top = 368
     Width = 413
-    Height = 23
+    Height = 21
     DataField = #1054#1090#1095#1077#1089#1090#1074#1086
     DataSource = DataModule4.Cobstvenik
     TabOrder = 4
-  end
-  object Label6: TLabel
-    Left = 8
-    Top = 408
-    Width = 160
-    Height = 21
-    Caption = #1058#1077#1083#1077#1092#1086#1085
-    Font.Charset = RUSSIAN_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -16
-    Font.Name = 'Times New Roman'
-    Font.Style = []
-    ParentFont = False
   end
   object DBEdit4: TDBEdit
     Left = 180
     Top = 404
     Width = 413
-    Height = 23
+    Height = 21
     DataField = #1058#1077#1083#1077#1092#1086#1085
     DataSource = DataModule4.Cobstvenik
     TabOrder = 5
-  end
-  object Label7: TLabel
-    Left = 8
-    Top = 444
-    Width = 160
-    Height = 21
-    Caption = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
-    Font.Charset = RUSSIAN_CHARSET
-    Font.Color = clWindowText
-    Font.Height = -16
-    Font.Name = 'Times New Roman'
-    Font.Style = []
-    ParentFont = False
   end
   object DBEdit5: TDBEdit
     Left = 180
     Top = 440
     Width = 413
-    Height = 23
+    Height = 21
     DataField = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
     DataSource = DataModule4.Cobstvenik
     TabOrder = 6
