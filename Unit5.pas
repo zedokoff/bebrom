@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  Dialogs, StdCtrls, DBCtrls, DB;
+  Dialogs, StdCtrls, DBCtrls, DB, Mask;
 
 type
   TDobavlen = class(TForm)
