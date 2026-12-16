@@ -82,7 +82,17 @@ var
   procedure CreateHimLookupField;
   var
     F: TField;
+    I: Integer;
   begin
+    Xim_analis.Close;
+    Xim_analis.FieldDefs.Update;   // читаем структуру таблицы из Ѕƒ
+
+    // 1) создаЄм обычные пол€ таблицы (иначе останетс€ только lookup-поле)
+    for I := 0 to Xim_analis.FieldDefs.Count - 1 do
+      if Xim_analis.FindField(Xim_analis.FieldDefs[I].Name) = nil then
+        Xim_analis.FieldDefs[I].CreateField(Xim_analis);
+
+    // 2) теперь добавл€ем вычисл€емое lookup-поле
     F := TIntegerField.Create(Self);
     F.Name := 'Xim_analisNomerPolyaShow';
     F.FieldName := 'NomerPolyaShow';

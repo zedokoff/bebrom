@@ -30,7 +30,7 @@ object Form6: TForm6
     Columns = <
       item
         Expanded = False
-        FieldName = NomerPolyaShow
+        FieldName = 'NomerPolyaShow'
         Title.Caption = #1053#1086#1084#1077#1088' '#1087#1086#1083#1103
         Width = 95
         Visible = True
