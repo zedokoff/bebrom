@@ -2,7 +2,7 @@ object Form7: TForm7
   Left = 150
   Top = 70
   Caption = #1057#1086#1073#1089#1090#1074#1077#1085#1085#1080#1082#1080' '#1050#1060#1061
-  ClientHeight = 561
+  ClientHeight = 549
   ClientWidth = 604
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -16,7 +16,7 @@ object Form7: TForm7
   OnCreate = FormCreate
   DesignSize = (
     604
-    561)
+    549)
   PixelsPerInch = 96
   TextHeight = 13
   object Label1: TLabel
@@ -114,45 +114,45 @@ object Form7: TForm7
       item
         Expanded = False
         FieldName = #1060#1072#1084#1080#1083#1080#1103
-        Width = 100
+        Width = 88
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1048#1084#1103
-        Width = 90
+        Width = 70
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1054#1090#1095#1077#1089#1090#1074#1086
-        Width = 110
+        Width = 98
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1058#1077#1083#1077#1092#1086#1085
-        Width = 100
+        Width = 88
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
-        Width = 160
+        Width = 189
         Visible = True
       end>
   end
   object Edit1: TEdit
-    Left = 180
-    Top = 260
+    Left = 183
+    Top = 265
     Width = 220
     Height = 21
     TabOrder = 1
     OnChange = Edit1Change
   end
   object DBEdit1: TDBEdit
-    Left = 180
-    Top = 296
+    Left = 183
+    Top = 310
     Width = 413
     Height = 21
     DataField = #1060#1072#1084#1080#1083#1080#1103
@@ -160,8 +160,8 @@ object Form7: TForm7
     TabOrder = 2
   end
   object DBEdit2: TDBEdit
-    Left = 180
-    Top = 332
+    Left = 183
+    Top = 337
     Width = 413
     Height = 21
     DataField = #1048#1084#1103
@@ -169,8 +169,8 @@ object Form7: TForm7
     TabOrder = 3
   end
   object DBEdit3: TDBEdit
-    Left = 180
-    Top = 368
+    Left = 183
+    Top = 373
     Width = 413
     Height = 21
     DataField = #1054#1090#1095#1077#1089#1090#1074#1086
@@ -178,8 +178,8 @@ object Form7: TForm7
     TabOrder = 4
   end
   object DBEdit4: TDBEdit
-    Left = 180
-    Top = 404
+    Left = 183
+    Top = 400
     Width = 413
     Height = 21
     DataField = #1058#1077#1083#1077#1092#1086#1085
@@ -187,8 +187,8 @@ object Form7: TForm7
     TabOrder = 5
   end
   object DBEdit5: TDBEdit
-    Left = 180
-    Top = 440
+    Left = 183
+    Top = 445
     Width = 413
     Height = 21
     DataField = #1054#1088#1075#1072#1085#1080#1079#1072#1094#1080#1103
