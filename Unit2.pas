@@ -4,7 +4,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
-  StdCtrls, jpeg, ExtCtrls;
+  StdCtrls, jpeg, ExtCtrls, Vcl.Imaging.pngimage;
 
 type
   TForm2 = class(TForm)
@@ -14,7 +14,6 @@ type
     Button3: TButton;
     Button2: TButton;
     Button1: TButton;
-    Image2: TImage;
     Image1: TImage;
     procedure Button1Click(Sender: TObject);
     procedure Button2Click(Sender: TObject);

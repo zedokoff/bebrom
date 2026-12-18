@@ -3,7 +3,7 @@ object Form3: TForm3
   Top = 150
   Caption = #1047#1077#1084#1077#1083#1100#1085#1099#1077' '#1091#1095#1072#1089#1090#1082#1080
   ClientHeight = 567
-  ClientWidth = 769
+  ClientWidth = 852
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -15,15 +15,15 @@ object Form3: TForm3
   OnClose = FormClose
   OnShow = FormShow
   DesignSize = (
-    769
+    852
     567)
   PixelsPerInch = 96
   TextHeight = 13
   object Panel1: TPanel
     Left = 0
     Top = 0
-    Width = 769
-    Height = 30
+    Width = 852
+    Height = 41
     Align = alTop
     BevelOuter = bvNone
     Caption = #1042#1089#1077' '#1088#1072#1081#1086#1085#1099
@@ -31,10 +31,11 @@ object Form3: TForm3
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -19
-    Font.Name = 'MS Sans Serif'
+    Font.Name = 'Times New Roman'
     Font.Style = [fsBold]
     ParentFont = False
     TabOrder = 0
+    ExplicitWidth = 769
   end
   object GroupBox1: TGroupBox
     Left = 4
@@ -56,8 +57,6 @@ object Form3: TForm3
       Width = 75
       Height = 27
       Caption = #1053#1072#1081#1090#1080
-      DoubleBuffered = True
-      ParentDoubleBuffered = False
       TabOrder = 1
       OnClick = BitBtn1Click
     end
@@ -67,8 +66,6 @@ object Form3: TForm3
       Width = 90
       Height = 27
       Caption = #1044#1086#1073#1072#1074#1080#1090#1100
-      DoubleBuffered = True
-      ParentDoubleBuffered = False
       TabOrder = 2
       OnClick = BitBtn3Click
     end
@@ -78,8 +75,6 @@ object Form3: TForm3
       Width = 90
       Height = 27
       Caption = #1048#1079#1084#1077#1085#1080#1090#1100
-      DoubleBuffered = True
-      ParentDoubleBuffered = False
       TabOrder = 3
       OnClick = BitBtn2Click
     end
@@ -96,7 +91,7 @@ object Form3: TForm3
   object DBGrid1: TDBGrid
     Left = 8
     Top = 111
-    Width = 769
+    Width = 852
     Height = 413
     Anchors = [akLeft, akTop, akRight, akBottom]
     DataSource = DataModule4.Zapros_sors
@@ -164,27 +159,25 @@ object Form3: TForm3
       end>
   end
   object BitBtn5: TBitBtn
-    Left = 668
+    Left = 751
     Top = 530
     Width = 95
     Height = 29
     Anchors = [akTop, akRight]
     Caption = #1053#1072#1079#1072#1076
-    DoubleBuffered = True
-    ParentDoubleBuffered = False
     TabOrder = 3
     OnClick = BitBtn5Click
+    ExplicitLeft = 668
   end
   object BitBtn4: TBitBtn
-    Left = 552
+    Left = 635
     Top = 530
     Width = 110
     Height = 29
     Anchors = [akTop, akRight]
     Caption = #1042#1089#1077' '#1088#1072#1081#1086#1085#1099
-    DoubleBuffered = True
-    ParentDoubleBuffered = False
     TabOrder = 4
     OnClick = BitBtn4Click
+    ExplicitLeft = 552
   end
 end
