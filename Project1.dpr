@@ -16,13 +16,14 @@ uses
 begin
   Application.Initialize;
   { Модуль данных создаем первым, чтобы формы находили его при загрузке }
-  Application.CreateForm(TDataModule4, DataModule4);
-  Application.CreateForm(TForm1, Form1);
-  Application.CreateForm(TForm2, Form2);
-  Application.CreateForm(TForm3, Form3);
-  Application.CreateForm(TDobavlen, Dobavlen);
+  AApplication.CreateForm(TDataModule4, DataModule4);
+  AApplication.CreateForm(TForm1, Form1);
+  AApplication.CreateForm(TForm2, Form2);
+  AApplication.CreateForm(TForm3, Form3);
+  AApplication.CreateForm(TDobavlen, Dobavlen);
   Application.CreateForm(TForm4, Form4);
   Application.CreateForm(TForm6, Form6);
   Application.CreateForm(TForm7, Form7);
-  Application.Run;
+  Application.CreateForm(TForm7, Form7);
+  cation.Run;
 end.

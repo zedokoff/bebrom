@@ -1,5 +1,5 @@
 unit Unit7;
-
+
 interface
 
 uses
@@ -74,7 +74,7 @@ end;
 
 procedure TForm7.ApplyPhoneMask;
 const
-  PhoneMask = '8-000-000-00-00;1;_';
+  PhoneMask = '\8\-000\-000\-00\-00;1;_';
 var
   DS: TDataSet;
   F: TField;
@@ -84,10 +84,11 @@ begin
   DS := DBEdit4.DataSource.DataSet;
   if (DS = nil) or (not DS.Active) or (DBEdit4.DataField = '') then
     Exit;
+  { EditMask у TDBEdit недоступен (protected) - маска задаётся у поля,
+    а DBEdit4 подхватывает её сам }
   F := DS.FindField(DBEdit4.DataField);
-  if F <> nil then
+  if (F <> nil) and (F.EditMask <> PhoneMask) then
     F.EditMask := PhoneMask;
-  DBEdit4.EditMask := PhoneMask;
 end;
 
 procedure TForm7.FormCreate(Sender: TObject);
@@ -349,5 +350,3 @@ end;
 
 end.
 
-
-

@@ -161,7 +161,7 @@ object Form7: TForm7
   end
   object DBEdit2: TDBEdit
     Left = 183
-    Top = 337
+    Top = 346
     Width = 413
     Height = 21
     DataField = #1048#1084#1103
@@ -184,8 +184,8 @@ object Form7: TForm7
     Height = 21
     Hint = #1060#1086#1088#1084#1072#1090': 8-914-121-12-12'
     DataField = #1058#1077#1083#1077#1092#1086#1085
-    MaxLength = 15
     DataSource = DataModule4.Cobstvenik
+    MaxLength = 15
     ParentShowHint = False
     ShowHint = True
     TabOrder = 5

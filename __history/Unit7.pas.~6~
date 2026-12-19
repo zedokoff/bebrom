@@ -33,7 +33,7 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   protected
-    { РІС‹Р·С‹РІР°РµС‚СЃСЏ РїСЂРё РєР°Р¶РґРѕРј РїРѕРєР°Р·Рµ С„РѕСЂРјС‹ - Р·РґРµСЃСЊ РѕР±РЅРѕРІР»СЏРµРј РґР°РЅРЅС‹Рµ РёР· MySQL }
+    { вызывается при каждом показе формы - здесь обновляем данные из MySQL }
     procedure DoShow; override;
   private
     procedure BindOrgColumn;
@@ -55,10 +55,10 @@ uses Dm, Unit1;
 
 {$R *.dfm}
 
-{ ---------------- РџСЂРёРІСЏР·РєР° СЃС‚РѕР»Р±С†Р° В«РћСЂРіР°РЅРёР·Р°С†РёСЏВ» ---------------- }
+{ ---------------- Привязка столбца «Организация» ---------------- }
 
-{ РІ Р±Р°Р·Рµ СЃС‚РѕР»Р±РµС† РјРѕРі РЅР°Р·С‹РІР°С‚СЊСЃСЏ В«РћСЂРіР°РЅРёР·Р°С†С‹СЏВ» (СЃС‚Р°СЂРѕРµ РёРјСЏ) РёР»Рё
-  В«РћСЂРіР°РЅРёР·Р°С†РёСЏВ» (РЅРѕРІРѕРµ); РїСЂРёРІРѕРґРёРј РїСЂРёРІСЏР·РєРё Рє С„Р°РєС‚РёС‡РµСЃРєРѕРјСѓ РёРјРµРЅРё }
+{ в базе столбец мог называться «Организацыя» (старое имя) или
+  «Организация» (новое); приводим привязки к фактическому имени }
 procedure TForm7.BindOrgColumn;
 var
   I: Integer;
@@ -67,8 +67,8 @@ begin
     Exit;
   DBEdit5.DataField := DataModule4.OrgColumn;
   for I := 0 to DBGrid1.Columns.Count - 1 do
-    if (DBGrid1.Columns[I].FieldName = 'РћСЂРіР°РЅРёР·Р°С†РёСЏ') or
-       (DBGrid1.Columns[I].FieldName = 'РћСЂРіР°РЅРёР·Р°С†С‹СЏ') then
+    if (DBGrid1.Columns[I].FieldName = 'Организация') or
+       (DBGrid1.Columns[I].FieldName = 'Организацыя') then
       DBGrid1.Columns[I].FieldName := DataModule4.OrgColumn;
 end;
 
@@ -84,8 +84,8 @@ begin
   DS := DBEdit4.DataSource.DataSet;
   if (DS = nil) or (not DS.Active) or (DBEdit4.DataField = '') then
     Exit;
-  { EditMask Сѓ TDBEdit РЅРµРґРѕСЃС‚СѓРїРµРЅ (protected) - РјР°СЃРєР° Р·Р°РґР°С‘С‚СЃСЏ Сѓ РїРѕР»СЏ,
-    Р° DBEdit4 РїРѕРґС…РІР°С‚С‹РІР°РµС‚ РµС‘ СЃР°Рј }
+  { EditMask у TDBEdit недоступен (protected) - маска задаётся у поля,
+    а DBEdit4 подхватывает её сам }
   F := DS.FindField(DBEdit4.DataField);
   if (F <> nil) and (F.EditMask <> PhoneMask) then
     F.EditMask := PhoneMask;
@@ -96,9 +96,9 @@ begin
   BindOrgColumn;
 end;
 
-{ ---------------- РћР±РЅРѕРІР»РµРЅРёРµ РґР°РЅРЅС‹С… РёР· MySQL (Open Server) ---------------- }
+{ ---------------- Обновление данных из MySQL (Open Server) ---------------- }
 
-{ РџСЂРё РєР°Р¶РґРѕРј РѕС‚РєСЂС‹С‚РёРё С„РѕСЂРјС‹ С‚Р°Р±Р»РёС†Р° В«РЎРѕР±СЃС‚РІРµРЅРёРєРё РљР¤РҐВ» С‡РёС‚Р°РµС‚СЃСЏ Р·Р°РЅРѕРІРѕ }
+{ При каждом открытии формы таблица «Собственики КФХ» читается заново }
 procedure TForm7.DoShow;
 begin
   inherited DoShow;
@@ -127,12 +127,12 @@ begin
     on E: Exception do
     begin
       Result := False;
-      DataModule4.ShowDbError('РќРµ СѓРґР°Р»РѕСЃСЊ РѕР±РЅРѕРІРёС‚СЊ СЃРїРёСЃРѕРє СЃРѕР±СЃС‚РІРµРЅРЅРёРєРѕРІ.', E);
+      DataModule4.ShowDbError('Не удалось обновить список собственников.', E);
     end;
   end;
 end;
 
-{ ---------------- РЎРѕСЃС‚РѕСЏРЅРёРµ РєРЅРѕРїРѕРє ---------------- }
+{ ---------------- Состояние кнопок ---------------- }
 
 procedure TForm7.OwnerStateChange(Sender: TObject);
 begin
@@ -140,7 +140,7 @@ begin
   UpdateButtons;
 end;
 
-{ Р’Рѕ РІСЂРµРјСЏ РїСЂР°РІРєРё Р·Р°РїРёСЃРё: В«Р”РѕР±Р°РІРёС‚СЊВ» -> В«РЎРѕС…СЂР°РЅРёС‚СЊВ», В«РР·РјРµРЅРёС‚СЊВ» -> В«РћС‚РјРµРЅР°В» }
+{ Во время правки записи: «Добавить» -> «Сохранить», «Изменить» -> «Отмена» }
 procedure TForm7.UpdateButtons;
 var
   Editing: Boolean;
@@ -149,15 +149,15 @@ begin
     (DataModule4.Cobstvenik_KFX.State in [dsEdit, dsInsert]);
   if Editing then
   begin
-    Button2.Caption := 'РЎРѕС…СЂР°РЅРёС‚СЊ';
-    Button3.Caption := 'РћС‚РјРµРЅР°';
+    Button2.Caption := 'Сохранить';
+    Button3.Caption := 'Отмена';
   end
   else
   begin
-    Button2.Caption := 'Р”РѕР±Р°РІРёС‚СЊ';
-    Button3.Caption := 'РР·РјРµРЅРёС‚СЊ';
+    Button2.Caption := 'Добавить';
+    Button3.Caption := 'Изменить';
   end;
-  Button4.Enabled := not Editing;     // В«РЈРґР°Р»РёС‚СЊВ»
+  Button4.Enabled := not Editing;     // «Удалить»
 end;
 
 procedure TForm7.FormClose(Sender: TObject; var Action: TCloseAction);
@@ -168,9 +168,9 @@ begin
   Form1.Show;
 end;
 
-{ ---------------- РЎРѕС…СЂР°РЅРµРЅРёРµ Р·Р°РїРёСЃРё ---------------- }
+{ ---------------- Сохранение записи ---------------- }
 
-{ Post + РїРѕРІС‚РѕСЂРЅРѕРµ С‡С‚РµРЅРёРµ С‚Р°Р±Р»РёС†С‹ РёР· MySQL. False - Р·Р°РїРёСЃР°С‚СЊ РЅРµ СѓРґР°Р»РѕСЃСЊ }
+{ Post + повторное чтение таблицы из MySQL. False - записать не удалось }
 function TForm7.SaveCurrent: Boolean;
 var
   T: TDataSet;
@@ -186,24 +186,24 @@ begin
     Exit;
   end;
 
-  if Trim(T.FieldByName('Р¤Р°РјРёР»РёСЏ').AsString) = '' then
+  if Trim(T.FieldByName('Фамилия').AsString) = '' then
   begin
-    MessageDlg('Р’РІРµРґРёС‚Рµ С„Р°РјРёР»РёСЋ СЃРѕР±СЃС‚РІРµРЅРЅРёРєР°.', mtWarning, [mbOK], 0);
+    MessageDlg('Введите фамилию собственника.', mtWarning, [mbOK], 0);
     DBEdit1.SetFocus;
     Exit;
   end;
 
-  { РўРµР»РµС„РѕРЅ (РјР°СЃРєР° 8-000-000-00-00): Р»РёР±Рѕ РїСѓСЃС‚Рѕ, Р»РёР±Рѕ РІРІРµРґС‘РЅ РїРѕР»РЅРѕСЃС‚СЊСЋ }
-  S := Trim(T.FieldByName('РўРµР»РµС„РѕРЅ').AsString);
+  { Телефон (маска 8-000-000-00-00): либо пусто, либо введён полностью }
+  S := Trim(T.FieldByName('Телефон').AsString);
   Digits := 0;
   for I := 1 to Length(S) do
     if S[I] in ['0'..'9'] then
       Inc(Digits);
   if Digits <= 1 then
-    T.FieldByName('РўРµР»РµС„РѕРЅ').Clear      { РѕСЃС‚Р°Р»Р°СЃСЊ С‚РѕР»СЊРєРѕ "8" - РЅРѕРјРµСЂ РЅРµ РІРІРѕРґРёР»Рё }
+    T.FieldByName('Телефон').Clear      { осталась только "8" - номер не вводили }
   else if Digits <> 11 then
   begin
-    MessageDlg('Р’РІРµРґРёС‚Рµ С‚РµР»РµС„РѕРЅ РїРѕР»РЅРѕСЃС‚СЊСЋ РІ С„РѕСЂРјР°С‚Рµ 8-914-121-12-12.',
+    MessageDlg('Введите телефон полностью в формате 8-914-121-12-12.',
       mtWarning, [mbOK], 0);
     DBEdit4.SetFocus;
     Exit;
@@ -215,33 +215,33 @@ begin
   except
     on E: Exception do
     begin
-      DataModule4.ShowDbError('РћС€РёР±РєР° СЃРѕС…СЂР°РЅРµРЅРёСЏ Р·Р°РїРёСЃРё.', E);
+      DataModule4.ShowDbError('Ошибка сохранения записи.', E);
       Exit;
     end;
   end;
 
-  { РѕР±РЅРѕРІР»СЏРµРј С‚Р°Р±Р»РёС†Сѓ РёР· MySQL; РЅРѕРІР°СЏ Р·Р°РїРёСЃСЊ - РІ РєРѕРЅРµС† СЃРїРёСЃРєР° }
+  { обновляем таблицу из MySQL; новая запись - в конец списка }
   try
     DataModule4.RefreshTable(DataModule4.Cobstvenik_KFX, WasInsert);
   except
     on E: Exception do
-      DataModule4.ShowDbError('Р—Р°РїРёСЃСЊ СЃРѕС…СЂР°РЅРµРЅР°, РЅРѕ РѕР±РЅРѕРІРёС‚СЊ СЃРїРёСЃРѕРє РЅРµ СѓРґР°Р»РѕСЃСЊ.', E);
+      DataModule4.ShowDbError('Запись сохранена, но обновить список не удалось.', E);
   end;
   Result := True;
 end;
 
-{ ---------------- РљРЅРѕРїРєРё ---------------- }
+{ ---------------- Кнопки ---------------- }
 
-{ В«Р”РѕР±Р°РІРёС‚СЊВ» / В«РЎРѕС…СЂР°РЅРёС‚СЊВ» }
+{ «Добавить» / «Сохранить» }
 procedure TForm7.Button2Click(Sender: TObject);
 begin
   if not DataModule4.Cobstvenik_KFX.Active then
   begin
-    MessageDlg('Р‘Р°Р·Р° РґР°РЅРЅС‹С… РЅРµ РѕС‚РєСЂС‹С‚Р°.', mtError, [mbOK], 0);
+    MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
     Exit;
   end;
 
-  { Р·Р°РїРёСЃСЊ СѓР¶Рµ РїСЂР°РІРёС‚СЃСЏ - РєРЅРѕРїРєР° СЂР°Р±РѕС‚Р°РµС‚ РєР°Рє В«РЎРѕС…СЂР°РЅРёС‚СЊВ» }
+  { запись уже правится - кнопка работает как «Сохранить» }
   if DataModule4.Cobstvenik_KFX.State in [dsEdit, dsInsert] then
   begin
     SaveCurrent;
@@ -255,23 +255,23 @@ begin
   except
     on E: Exception do
     begin
-      DataModule4.ShowDbError('РќРµ СѓРґР°Р»РѕСЃСЊ РґРѕР±Р°РІРёС‚СЊ Р·Р°РїРёСЃСЊ.', E);
+      DataModule4.ShowDbError('Не удалось добавить запись.', E);
       Exit;
     end;
   end;
   DBEdit1.SetFocus;
 end;
 
-{ В«РР·РјРµРЅРёС‚СЊВ» / В«РћС‚РјРµРЅР°В» }
+{ «Изменить» / «Отмена» }
 procedure TForm7.Button3Click(Sender: TObject);
 begin
   if not DataModule4.Cobstvenik_KFX.Active then
   begin
-    MessageDlg('Р‘Р°Р·Р° РґР°РЅРЅС‹С… РЅРµ РѕС‚РєСЂС‹С‚Р°.', mtError, [mbOK], 0);
+    MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
     Exit;
   end;
 
-  { Р·Р°РїРёСЃСЊ РїСЂР°РІРёС‚СЃСЏ - РєРЅРѕРїРєР° СЂР°Р±РѕС‚Р°РµС‚ РєР°Рє В«РћС‚РјРµРЅР°В» }
+  { запись правится - кнопка работает как «Отмена» }
   if DataModule4.Cobstvenik_KFX.State in [dsEdit, dsInsert] then
   begin
     DataModule4.Cobstvenik_KFX.Cancel;
@@ -283,7 +283,7 @@ begin
     Exit;
   if DataModule4.Cobstvenik_KFX.IsEmpty then
   begin
-    MessageDlg('РќРµС‚ Р·Р°РїРёСЃРµР№ РґР»СЏ РёР·РјРµРЅРµРЅРёСЏ.', mtInformation, [mbOK], 0);
+    MessageDlg('Нет записей для изменения.', mtInformation, [mbOK], 0);
     Exit;
   end;
   try
@@ -291,42 +291,42 @@ begin
   except
     on E: Exception do
     begin
-      DataModule4.ShowDbError('РќРµ СѓРґР°Р»РѕСЃСЊ РЅР°С‡Р°С‚СЊ РёР·РјРµРЅРµРЅРёРµ Р·Р°РїРёСЃРё.', E);
+      DataModule4.ShowDbError('Не удалось начать изменение записи.', E);
       Exit;
     end;
   end;
   DBEdit1.SetFocus;
 end;
 
-{ В«РЈРґР°Р»РёС‚СЊВ» }
+{ «Удалить» }
 procedure TForm7.Button4Click(Sender: TObject);
 begin
   if not DataModule4.Cobstvenik_KFX.Active then
   begin
-    MessageDlg('Р‘Р°Р·Р° РґР°РЅРЅС‹С… РЅРµ РѕС‚РєСЂС‹С‚Р°.', mtError, [mbOK], 0);
+    MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
     Exit;
   end;
   if not SyncFromServer then
     Exit;
   if DataModule4.Cobstvenik_KFX.IsEmpty then
   begin
-    MessageDlg('РќРµС‚ Р·Р°РїРёСЃРµР№ РґР»СЏ СѓРґР°Р»РµРЅРёСЏ.', mtInformation, [mbOK], 0);
+    MessageDlg('Нет записей для удаления.', mtInformation, [mbOK], 0);
     Exit;
   end;
-  if MessageDlg('РЈРґР°Р»РёС‚СЊ РІС‹Р±СЂР°РЅРЅСѓСЋ Р·Р°РїРёСЃСЊ?', mtConfirmation,
+  if MessageDlg('Удалить выбранную запись?', mtConfirmation,
     [mbYes, mbNo], 0) <> mrYes then
     Exit;
   try
     DataModule4.Cobstvenik_KFX.Delete;
   except
     on E: Exception do
-      DataModule4.ShowDbError('РќРµ СѓРґР°Р»РѕСЃСЊ СѓРґР°Р»РёС‚СЊ Р·Р°РїРёСЃСЊ.', E);
+      DataModule4.ShowDbError('Не удалось удалить запись.', E);
   end;
-  { РІ Р»СЋР±РѕРј СЃР»СѓС‡Р°Рµ - Р·Р°РЅРѕРІРѕ С‡РёС‚Р°РµРј С‚Р°Р±Р»РёС†Сѓ РёР· MySQL }
+  { в любом случае - заново читаем таблицу из MySQL }
   SyncFromServer;
 end;
 
-{ В«РќР°Р·Р°РґВ» - СЃРѕС…СЂР°РЅСЏРµС‚ Р·Р°РїРёСЃСЊ Рё РІРѕР·РІСЂР°С‰Р°РµС‚ РЅР° РіР»Р°РІРЅСѓСЋ С„РѕСЂРјСѓ }
+{ «Назад» - сохраняет запись и возвращает на главную форму }
 procedure TForm7.Button1Click(Sender: TObject);
 begin
   if DataModule4.Cobstvenik_KFX.State in [dsEdit, dsInsert] then
@@ -342,10 +342,10 @@ begin
     Exit;
   if Trim(Edit1.Text) = '' then
     Exit;
-  { РІРѕ РІСЂРµРјСЏ СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёСЏ Р·Р°РїРёСЃРё РЅРµ РґРІРёРіР°РµРј РєСѓСЂСЃРѕСЂ }
+  { во время редактирования записи не двигаем курсор }
   if DataModule4.Cobstvenik_KFX.State in [dsEdit, dsInsert] then
     Exit;
-  DataModule4.Cobstvenik_KFX.Locate('Р¤Р°РјРёР»РёСЏ', Edit1.Text, [loPartialKey]);
+  DataModule4.Cobstvenik_KFX.Locate('Фамилия', Edit1.Text, [loPartialKey]);
 end;
 
 end.

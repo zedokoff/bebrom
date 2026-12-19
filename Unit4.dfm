@@ -5,6 +5,8 @@ object Form4: TForm4
   ClientHeight = 500
   ClientWidth = 840
   Color = clBtnFace
+  Constraints.MinHeight = 500
+  Constraints.MinWidth = 840
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -11
@@ -41,6 +43,7 @@ object Form4: TForm4
     Font.Name = 'Times New Roman'
     Font.Style = [fsBold]
     ParentFont = False
+    ShowAccelChar = False
     Transparent = True
   end
   object LabelSearch: TLabel
@@ -55,11 +58,12 @@ object Form4: TForm4
     Font.Name = 'Tahoma'
     Font.Style = [fsBold]
     ParentFont = False
+    ShowAccelChar = False
     Transparent = True
   end
   object LabelTitle: TLabel
     Left = 430
-    Top = 56
+    Top = 58
     Width = 390
     Height = 36
     AutoSize = False
@@ -69,15 +73,18 @@ object Form4: TForm4
     Font.Name = 'Times New Roman'
     Font.Style = [fsBold]
     ParentFont = False
+    ShowAccelChar = False
     Transparent = True
+    WordWrap = True
   end
   object ImgCulture: TImage
-    Left = 612
-    Top = 194
+    Left = 582
+    Top = 182
     Width = 220
     Height = 140
     Center = True
     Proportional = True
+    Stretch = True
     Visible = False
   end
   object LabelStat: TLabel
@@ -92,12 +99,13 @@ object Form4: TForm4
     Font.Name = 'Tahoma'
     Font.Style = [fsBold]
     ParentFont = False
+    ShowAccelChar = False
     Transparent = True
     WordWrap = True
   end
   object LabelCount: TLabel
-    Left = 280
-    Top = 462
+    Left = 256
+    Top = 465
     Width = 4
     Height = 14
     Anchors = [akLeft, akBottom]
@@ -107,6 +115,7 @@ object Form4: TForm4
     Font.Name = 'Tahoma'
     Font.Style = []
     ParentFont = False
+    ShowAccelChar = False
     Transparent = True
   end
   object EditSearch: TEdit
