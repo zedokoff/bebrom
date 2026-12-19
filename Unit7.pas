@@ -37,6 +37,7 @@ type
     procedure DoShow; override;
   private
     procedure BindOrgColumn;
+    procedure ApplyPhoneMask;
     procedure OwnerStateChange(Sender: TObject);
     procedure UpdateButtons;
     function SyncFromServer: Boolean;
@@ -71,6 +72,24 @@ begin
       DBGrid1.Columns[I].FieldName := DataModule4.OrgColumn;
 end;
 
+procedure TForm7.ApplyPhoneMask;
+const
+  PhoneMask = '8-000-000-00-00;1;_';
+var
+  DS: TDataSet;
+  F: TField;
+begin
+  if DBEdit4.DataSource = nil then
+    Exit;
+  DS := DBEdit4.DataSource.DataSet;
+  if (DS = nil) or (not DS.Active) or (DBEdit4.DataField = '') then
+    Exit;
+  F := DS.FindField(DBEdit4.DataField);
+  if F <> nil then
+    F.EditMask := PhoneMask;
+  DBEdit4.EditMask := PhoneMask;
+end;
+
 procedure TForm7.FormCreate(Sender: TObject);
 begin
   BindOrgColumn;
@@ -84,6 +103,7 @@ begin
   inherited DoShow;
   DataModule4.Cobstvenik.OnStateChange := OwnerStateChange;
   SyncFromServer;
+  ApplyPhoneMask;
   BindOrgColumn;
   UpdateButtons;
 end;
@@ -115,6 +135,7 @@ end;
 
 procedure TForm7.OwnerStateChange(Sender: TObject);
 begin
+  ApplyPhoneMask;
   UpdateButtons;
 end;
 
