@@ -1,7 +1,7 @@
 object Form4: TForm4
   Left = 150
   Top = 70
-  Caption = ''#1057#1087#1088#1072#1074#1086#1095#1085#1080#1082': '#1050#1091#1083#1100#1090#1091#1088#1072''
+  Caption = #1057#1087#1088#1072#1074#1086#1095#1085#1080#1082': '#1050#1091#1083#1100#1090#1091#1088#1072
   ClientHeight = 500
   ClientWidth = 840
   Color = clBtnFace
@@ -17,6 +17,9 @@ object Form4: TForm4
   OnDestroy = FormDestroy
   OnResize = FormResize
   OnShow = FormShow
+  DesignSize = (
+    840
+    500)
   PixelsPerInch = 96
   TextHeight = 13
   object ImgBack: TImage
@@ -29,9 +32,9 @@ object Form4: TForm4
   object LabelHeader: TLabel
     Left = 16
     Top = 12
-    Width = 238
-    Height = 29
-    Caption = ''#1057#1087#1088#1072#1074#1086#1095#1085#1080#1082' '#1082#1091#1083#1100#1090#1091#1088''
+    Width = 227
+    Height = 26
+    Caption = #1057#1087#1088#1072#1074#1086#1095#1085#1080#1082' '#1082#1091#1083#1100#1090#1091#1088
     Font.Charset = RUSSIAN_CHARSET
     Font.Color = 3158064
     Font.Height = -24
@@ -44,8 +47,8 @@ object Form4: TForm4
     Left = 16
     Top = 62
     Width = 41
-    Height = 13
-    Caption = ''#1055#1086#1080#1089#1082':'
+    Height = 14
+    Caption = #1055#1086#1080#1089#1082':'
     Font.Charset = RUSSIAN_CHARSET
     Font.Color = clWindowText
     Font.Height = -12
@@ -69,8 +72,8 @@ object Form4: TForm4
     Transparent = True
   end
   object ImgCulture: TImage
-    Left = 430
-    Top = 105
+    Left = 612
+    Top = 194
     Width = 220
     Height = 140
     Center = True
@@ -95,8 +98,8 @@ object Form4: TForm4
   object LabelCount: TLabel
     Left = 280
     Top = 462
-    Width = 3
-    Height = 13
+    Width = 4
+    Height = 14
     Anchors = [akLeft, akBottom]
     Font.Charset = RUSSIAN_CHARSET
     Font.Color = clWindowText
@@ -136,7 +139,7 @@ object Form4: TForm4
     Width = 104
     Height = 33
     Anchors = [akLeft, akBottom]
-    Caption = ''#1053#1072#1079#1072#1076''
+    Caption = #1053#1072#1079#1072#1076
     TabOrder = 2
     OnClick = ButtonBackClick
   end
@@ -146,7 +149,7 @@ object Form4: TForm4
     Width = 104
     Height = 33
     Anchors = [akLeft, akBottom]
-    Caption = ''#1054#1073#1085#1086#1074#1080#1090#1100''
+    Caption = #1054#1073#1085#1086#1074#1080#1090#1100
     TabOrder = 3
     OnClick = ButtonRefreshClick
   end

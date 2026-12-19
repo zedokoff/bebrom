@@ -16,7 +16,9 @@ type
     N3: TMenuItem;
     N4: TMenuItem;
     N5: TMenuItem;
+    N6: TMenuItem;
     procedure N5Click(Sender: TObject);
+    procedure N6Click(Sender: TObject);
     procedure N1Click(Sender: TObject);
     procedure N2Click(Sender: TObject);
     procedure N3Click(Sender: TObject);
@@ -33,7 +35,7 @@ var
 
 implementation
 
-uses Unit2, Unit6, Unit7;
+uses Unit2, Unit4, Unit6, Unit7;
 
 {$R *.dfm}
 
@@ -67,6 +69,12 @@ begin
     'ѕредназначена дл€ учета земельных участков, их собственников, ' +
     'культур, состо€ни€ полей и результатов химического анализа.',
     mtInformation, [mbOK], 0);
+end;
+
+procedure TForm1.N6Click(Sender: TObject);
+begin
+  Hide;
+  Form4.Show;
 end;
 
 procedure TForm1.N5Click(Sender: TObject);
