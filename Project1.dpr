@@ -5,6 +5,7 @@ uses
   Unit1 in 'Unit1.pas' {Form1},
   Unit2 in 'Unit2.pas' {Form2},
   Unit3 in 'Unit3.pas' {Form3},
+  Unit4 in 'Unit4.pas' {Form4},
   Dm in 'Dm.pas' {DataModule4: TDataModule},
   Unit5 in 'Unit5.pas' {Dobavlen},
   Unit6 in 'Unit6.pas' {Form6},
@@ -20,6 +21,7 @@ begin
   Application.CreateForm(TForm2, Form2);
   Application.CreateForm(TForm3, Form3);
   Application.CreateForm(TDobavlen, Dobavlen);
+  Application.CreateForm(TForm4, Form4);
   Application.CreateForm(TForm6, Form6);
   Application.CreateForm(TForm7, Form7);
   Application.Run;

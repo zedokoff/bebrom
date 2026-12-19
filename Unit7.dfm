@@ -182,8 +182,11 @@ object Form7: TForm7
     Top = 400
     Width = 413
     Height = 21
+    Hint = #1060#1086#1088#1084#1072#1090': 8-914-121-12-12'
     DataField = #1058#1077#1083#1077#1092#1086#1085
     DataSource = DataModule4.Cobstvenik
+    ParentShowHint = False
+    ShowHint = True
     TabOrder = 5
   end
   object DBEdit5: TDBEdit
