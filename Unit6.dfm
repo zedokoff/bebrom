@@ -88,13 +88,13 @@ object Form6: TForm6
         Expanded = False
         FieldName = 'NomerPolyaShow'
         Title.Caption = #1053#1086#1084#1077#1088' '#1087#1086#1083#1103
-        Width = 95
+        Width = 66
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1050#1072#1076#1072#1089#1090#1088#1086#1074#1099#1081'_'#1085#1086#1084#1077#1088
-        Width = 150
+        Width = 114
         Visible = True
       end
       item

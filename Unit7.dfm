@@ -152,7 +152,7 @@ object Form7: TForm7
   end
   object DBEdit1: TDBEdit
     Left = 183
-    Top = 310
+    Top = 301
     Width = 413
     Height = 21
     DataField = #1060#1072#1084#1080#1083#1080#1103
@@ -161,7 +161,7 @@ object Form7: TForm7
   end
   object DBEdit2: TDBEdit
     Left = 183
-    Top = 346
+    Top = 337
     Width = 413
     Height = 21
     DataField = #1048#1084#1103
@@ -179,7 +179,7 @@ object Form7: TForm7
   end
   object DBEdit4: TDBEdit
     Left = 183
-    Top = 400
+    Top = 409
     Width = 413
     Height = 21
     Hint = #1060#1086#1088#1084#1072#1090': 8-914-121-12-12'

@@ -1,0 +1,158 @@
+{ =====================================================================
+  БЛОК 1. Unit4.pas -> секция type -> TForm4 -> private
+  Добавьте три объявления (рядом с остальными procedure/function):
+  ===================================================================== }
+
+    procedure LayoutCard;
+    function  ScaleX(V: Integer): Integer;
+    function  MeasureH(L: TLabel; AWidth: Integer): Integer;
+
+
+{ =====================================================================
+  БЛОК 2. Unit4.pas -> секция implementation
+  а) Замените блок констант (CARD_LEFT больше не нужен):
+  ===================================================================== }
+
+const
+  CARD_GAP          = 24;   { зазор между таблицей и карточкой }
+  CARD_RIGHT_MARGIN = 20;
+  PHOTO_W           = 220;
+  PHOTO_H           = 140;
+  ROW_GAP           = 10;   { расстояние между полями карточки }
+
+{ б) Вставьте процедуры (например, после FindTitleField): }
+
+{ Пересчёт из «чертёжных» пикселей (96 dpi) в реальные }
+function TForm4.ScaleX(V: Integer): Integer;
+begin
+  Result := MulDiv(V, PixelsPerInch, 96);
+end;
+
+{ Высота текста подписи при заданной ширине (с учётом переноса строк) }
+function TForm4.MeasureH(L: TLabel; AWidth: Integer): Integer;
+var
+  R: TRect;
+  S: string;
+  OneLine: Integer;
+begin
+  Canvas.Font.Assign(L.Font);
+  OneLine := Canvas.TextHeight('Wg');
+  S := L.Caption;
+  if S = '' then
+  begin
+    Result := OneLine;
+    Exit;
+  end;
+  R := Rect(0, 0, AWidth, 0);
+  DrawText(Canvas.Handle, PChar(S), Length(S), R,
+    DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX);
+  Result := R.Bottom - R.Top;
+  if Result < OneLine then
+    Result := OneLine;
+end;
+
+{ Раскладка правой карточки: всё идёт сверху вниз, каждый элемент
+  начинается там, где закончился предыдущий. Позиции не зависят
+  от масштаба Windows и от длины текста. }
+procedure TForm4.LayoutCard;
+var
+  I, X, W, Y, H, PW, PH: Integer;
+begin
+  if ClientWidth <= 0 then
+    Exit;
+  if Length(FCaptions) <> Length(FValues) then
+    Exit;
+
+  { --- строка поиска --- }
+  LabelSearch.Top := EditSearch.Top +
+    (EditSearch.Height - LabelSearch.Height) div 2;
+  EditSearch.Left := LabelSearch.Left + LabelSearch.Width + ScaleX(8);
+  EditSearch.Width := DBGrid1.Left + DBGrid1.Width - EditSearch.Left;
+
+  { --- карточка начинается правее таблицы --- }
+  X := DBGrid1.Left + DBGrid1.Width + ScaleX(CARD_GAP);
+  W := ClientWidth - X - ScaleX(CARD_RIGHT_MARGIN);
+  if W < ScaleX(160) then
+    W := ScaleX(160);
+  Y := EditSearch.Top;
+
+  { --- название культуры --- }
+  LabelTitle.ShowAccelChar := False;
+  LabelTitle.AutoSize := False;
+  LabelTitle.WordWrap := True;
+  H := MeasureH(LabelTitle, W);
+  LabelTitle.SetBounds(X, Y, W, H);
+  Y := Y + H + ScaleX(12);
+
+  { --- фото --- }
+  if ImgCulture.Visible then
+  begin
+    PW := ScaleX(PHOTO_W);
+    if PW > W then
+      PW := W;
+    PH := MulDiv(PW, PHOTO_H, PHOTO_W);
+    ImgCulture.Stretch := True;
+    ImgCulture.Proportional := True;
+    ImgCulture.Center := True;
+    ImgCulture.SetBounds(X, Y, PW, PH);
+    Y := Y + PH + ScaleX(ROW_GAP + 2);
+  end;
+
+  { --- поля: подпись, под ней значение --- }
+  for I := 0 to High(FCaptions) do
+  begin
+    FCaptions[I].ShowAccelChar := False;
+    FCaptions[I].AutoSize := True;
+    FCaptions[I].Left := X;
+    FCaptions[I].Top := Y;
+    Y := Y + FCaptions[I].Height + ScaleX(2);
+
+    FValues[I].ShowAccelChar := False;
+    FValues[I].AutoSize := False;
+    FValues[I].WordWrap := True;
+    H := MeasureH(FValues[I], W);
+    FValues[I].SetBounds(X, Y, W, H);
+    Y := Y + H + ScaleX(ROW_GAP);
+  end;
+
+  { --- статистика («Участков с этой культурой», «Общая площадь») --- }
+  LabelStat.ShowAccelChar := False;
+  LabelStat.AutoSize := False;
+  LabelStat.WordWrap := True;
+  H := MeasureH(LabelStat, W);
+  LabelStat.SetBounds(X, Y + ScaleX(6), W, H);
+
+  { --- нижняя строка: «Всего культур» сразу за кнопкой «Обновить» --- }
+  LabelCount.Left := ButtonRefresh.Left + ButtonRefresh.Width + ScaleX(16);
+  LabelCount.Top := ButtonBack.Top +
+    (ButtonBack.Height - LabelCount.Height) div 2;
+end;
+
+
+{ =====================================================================
+  БЛОК 3. Куда вызывать LayoutCard (ВСЕГДА последней строкой!)
+  ===================================================================== }
+
+procedure TForm4.FormResize(Sender: TObject);
+begin
+  PaintBackground;   { как было }
+  { ... удалите старые строки, которые двигали подписи через CARD_LEFT ... }
+  LayoutCard;
+end;
+
+procedure TForm4.FormShow(Sender: TObject);
+begin
+  { ... ваш существующий код ... }
+  LayoutCard;        { <- добавить в самый конец }
+end;
+
+procedure TForm4.DS1DataChange(Sender: TObject; Field: TField);
+begin
+  { ... ваш существующий код (UpdateCard, UpdatePhoto, UpdateStat) ... }
+  LayoutCard;        { <- добавить в самый конец, после UpdateStat }
+end;
+
+{ Если UpdateCard / UpdatePhoto / UpdateStat сами задают Left/Top/Width/Height
+  подписей или фото - эти строки можно оставить, LayoutCard их перезапишет.
+  Но строки с CARD_LEFT нужно убрать, иначе не соберётся (константы нет). }
+

@@ -32,8 +32,8 @@ object Form4: TForm4
     Align = alClient
   end
   object LabelHeader: TLabel
-    Left = 16
-    Top = 12
+    Left = 304
+    Top = 8
     Width = 227
     Height = 26
     Caption = #1057#1087#1088#1072#1074#1086#1095#1085#1080#1082' '#1082#1091#1083#1100#1090#1091#1088
@@ -47,8 +47,8 @@ object Form4: TForm4
     Transparent = True
   end
   object LabelSearch: TLabel
-    Left = 16
-    Top = 62
+    Left = 47
+    Top = 44
     Width = 41
     Height = 14
     Caption = #1055#1086#1080#1089#1082':'
@@ -119,18 +119,18 @@ object Form4: TForm4
     Transparent = True
   end
   object EditSearch: TEdit
-    Left = 68
-    Top = 58
-    Width = 340
+    Left = 8
+    Top = 64
+    Width = 161
     Height = 21
     TabOrder = 0
     OnChange = EditSearchChange
   end
   object DBGrid1: TDBGrid
     Left = 16
-    Top = 90
-    Width = 392
-    Height = 350
+    Top = 96
+    Width = 153
+    Height = 344
     Anchors = [akLeft, akTop, akBottom]
     DataSource = DS1
     Options = [dgTitles, dgColLines, dgRowLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit]
