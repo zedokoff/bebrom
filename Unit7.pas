@@ -1,5 +1,5 @@
 unit Unit7;
-
+
 interface
 
 uses
@@ -153,6 +153,8 @@ function TForm7.SaveCurrent: Boolean;
 var
   T: TDataSet;
   WasInsert: Boolean;
+  S: string;
+  I, Digits: Integer;
 begin
   Result := False;
   T := DataModule4.Cobstvenik_KFX;
@@ -166,6 +168,22 @@ begin
   begin
     MessageDlg('Введите фамилию собственника.', mtWarning, [mbOK], 0);
     DBEdit1.SetFocus;
+    Exit;
+  end;
+
+  { Телефон (маска 8-000-000-00-00): либо пусто, либо введён полностью }
+  S := Trim(T.FieldByName('Телефон').AsString);
+  Digits := 0;
+  for I := 1 to Length(S) do
+    if S[I] in ['0'..'9'] then
+      Inc(Digits);
+  if Digits <= 1 then
+    T.FieldByName('Телефон').Clear      { осталась только "8" - номер не вводили }
+  else if Digits <> 11 then
+  begin
+    MessageDlg('Введите телефон полностью в формате 8-914-121-12-12.',
+      mtWarning, [mbOK], 0);
+    DBEdit4.SetFocus;
     Exit;
   end;
 
@@ -310,3 +328,5 @@ end;
 
 end.
 
+
+

@@ -184,6 +184,8 @@ object Form7: TForm7
     Height = 21
     Hint = #1060#1086#1088#1084#1072#1090': 8-914-121-12-12'
     DataField = #1058#1077#1083#1077#1092#1086#1085
+    EditMask = '8-000-000-00-00;1;_'
+    MaxLength = 15
     DataSource = DataModule4.Cobstvenik
     ParentShowHint = False
     ShowHint = True
