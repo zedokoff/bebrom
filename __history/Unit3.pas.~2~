@@ -1,0 +1,832 @@
+unit Unit3;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, ExtCtrls, Buttons, StdCtrls, Grids, DBGrids, DB;
+
+type
+  TForm3 = class(TForm)
+    DBGrid1: TDBGrid;
+    Button5: TButton;
+    GroupBox1: TGroupBox;
+    Edit1: TEdit;
+    BitBtn1: TBitBtn;
+    Panel1: TPanel;
+    BitBtn2: TBitBtn;
+    BitBtn3: TBitBtn;
+    BitBtn5: TBitBtn;
+    BitBtn4: TBitBtn;
+    Image1: TImage;      // иконка справа от таблицы
+    Label1: TLabel;      // подпись под иконкой
+    BitBtn6: TBitBtn;    // кнопка «Отчёт»
+    procedure BitBtn1Click(Sender: TObject);
+    procedure BitBtn4Click(Sender: TObject);
+    procedure BitBtn2Click(Sender: TObject);
+    procedure BitBtn3Click(Sender: TObject);
+    procedure BitBtn5Click(Sender: TObject);
+    procedure Button5Click(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure BitBtn6Click(Sender: TObject);
+  private
+    { --- иконка выбранной записи (поля класса - ВСЕГДА выше методов) --- }
+    FLink: TDataSource;      // «слушает» запрос Zapros
+    FIconKey: string;        // для какой культуры иконка уже показана
+    function DistrictKey: string;
+    function FindInZapros(const S: string): Boolean;
+    procedure RefreshZapros;
+    procedure ShowAllRecords;
+    function TryLoadIcon(const AName: string): Boolean;
+    procedure ShowIcon;
+    procedure ZaprosDataChange(Sender: TObject; Field: TField);
+  public
+    RaionName: string;
+  end;
+
+var
+  Form3: TForm3;
+
+implementation
+
+uses Dm, Unit2, Unit5, Printers, Jpeg;
+
+{$R *.dfm}
+
+{ ======================================================================
+  ОТЧЁТ: движок рисования страницы A4 (чёрно-белый)
+  Одна и та же процедура PaintReportPage рисует и на экран (предпросмотр),
+  и на принтер - меняется только Canvas и DPI.
+  ====================================================================== }
+type
+  TReportData = record
+    Title: string;                       // заголовок отчёта
+    Subtitle: string;                    // строка под заголовком
+    Headers: array of string;            // заголовки колонок
+    Weights: array of Integer;           // относительная ширина колонок
+    Rows: array of array of string;      // строки таблицы
+  end;
+
+const
+  { A4 альбомная: 297 x 210 мм. Для книжной поменяйте местами. }
+  PAGE_W_MM = 297;
+  PAGE_H_MM = 210;
+  PREVIEW_DPI = 96;
+
+{ Обрезает строку многоточием, чтобы она влезла в MaxW пикселей }
+function FitText(C: TCanvas; const S: string; MaxW: Integer): string;
+var
+  N: Integer;
+begin
+  Result := S;
+  if MaxW <= 0 then
+  begin
+    Result := '';
+    Exit;
+  end;
+  if C.TextWidth(Result) <= MaxW then
+    Exit;
+  N := Length(S);
+  while N > 0 do
+  begin
+    Result := Copy(S, 1, N) + '...';
+    if C.TextWidth(Result) <= MaxW then
+      Exit;
+    Dec(N);
+  end;
+  Result := '';
+end;
+
+{ Делит заголовок колонки на две строки по пробелу, если он не помещается }
+procedure WrapTwo(C: TCanvas; const S: string; MaxW: Integer;
+  var L1, L2: string);
+var
+  P, Best: Integer;
+begin
+  L1 := S;
+  L2 := '';
+  if C.TextWidth(S) <= MaxW then
+    Exit;
+  Best := 0;
+  for P := 1 to Length(S) do
+    if (S[P] = ' ') and (C.TextWidth(Copy(S, 1, P - 1)) <= MaxW) then
+      Best := P;
+  if Best > 0 then
+  begin
+    L1 := Copy(S, 1, Best - 1);
+    L2 := Trim(Copy(S, Best + 1, MaxInt));
+  end;
+end;
+
+{ Рисует страницу PageNo (с 1). W, H - размер страницы в пикселях,
+  DPI - разрешение. PageCount возвращает общее число страниц. }
+procedure PaintReportPage(C: TCanvas; W, H, DPI, PageNo: Integer;
+  const D: TReportData; var PageCount: Integer);
+var
+  Mg, LineW, Cols, Rows: Integer;
+  TitleH, SubH, FootH, HeadH, RowH, TextH: Integer;
+  TableTop, PerPage, FirstRow, LastRow, TblW, WSum, CumW: Integer;
+  I, J, Y, TblBottom: Integer;
+  ColX: array of Integer;
+  L1, L2, S: string;
+
+  function Px(Mm: Double): Integer;       // миллиметры -> пиксели
+  begin
+    Result := Round(Mm * DPI / 25.4);
+  end;
+
+  procedure SetFont(Pt: Integer; Bold: Boolean);
+  begin
+    C.Font.Name := 'Times New Roman';
+    C.Font.Height := -MulDiv(Pt, DPI, 72);
+    C.Font.Color := clBlack;
+    if Bold then
+      C.Font.Style := [fsBold]
+    else
+      C.Font.Style := [];
+  end;
+
+  { Align: 0 - влево, 1 - по центру }
+  procedure PutText(const Txt: string; X1, X2, AY, Align: Integer);
+  var
+    T: string;
+    TX: Integer;
+  begin
+    T := FitText(C, Txt, X2 - X1 - 2 * Px(1.5));
+    if Align = 1 then
+      TX := X1 + ((X2 - X1) - C.TextWidth(T)) div 2
+    else
+      TX := X1 + Px(1.5);
+    C.TextOut(TX, AY, T);
+  end;
+
+  procedure HLine(X1, X2, AY: Integer);
+  begin
+    C.MoveTo(X1, AY);
+    C.LineTo(X2, AY);
+  end;
+
+  procedure VLine(AX, Y1, Y2: Integer);
+  begin
+    C.MoveTo(AX, Y1);
+    C.LineTo(AX, Y2);
+  end;
+
+begin
+  Cols := Length(D.Headers);
+  Rows := Length(D.Rows);
+  Mg := Px(12);                           // поля 12 мм
+  LineW := DPI div 96;
+  if LineW < 1 then
+    LineW := 1;
+
+  { белый лист, только чёрные линии и текст }
+  C.Brush.Style := bsSolid;
+  C.Brush.Color := clWhite;
+  C.FillRect(Rect(0, 0, W, H));
+  C.Brush.Style := bsClear;               // текст без фона
+  C.Pen.Color := clBlack;
+  C.Pen.Style := psSolid;
+  C.Pen.Mode := pmCopy;
+
+  { --- размеры блоков --- }
+  SetFont(16, True);
+  TitleH := C.TextHeight('Ag');
+  SetFont(10, False);
+  SubH := C.TextHeight('Ag');
+  SetFont(9, False);
+  TextH := C.TextHeight('Ag');
+  RowH := TextH + Px(2.2);
+  SetFont(9, True);
+  HeadH := 2 * C.TextHeight('Ag') + Px(2);
+  SetFont(8, False);
+  FootH := C.TextHeight('Ag');
+
+  TableTop := Mg + TitleH + Px(2) + SubH + Px(5);
+  PerPage := (H - Mg - FootH - Px(4) - TableTop - HeadH) div RowH;
+  if PerPage < 1 then
+    PerPage := 1;
+  PageCount := (Rows + PerPage - 1) div PerPage;
+  if PageCount < 1 then
+    PageCount := 1;
+  if PageNo > PageCount then
+    PageNo := PageCount;
+
+  { --- заголовок --- }
+  SetFont(16, True);
+  C.TextOut((W - C.TextWidth(D.Title)) div 2, Mg, D.Title);
+  SetFont(10, False);
+  C.TextOut(Mg, Mg + TitleH + Px(2), D.Subtitle);
+
+  if Cols = 0 then
+    Exit;
+
+  { --- ширины колонок --- }
+  TblW := W - 2 * Mg;
+  WSum := 0;
+  for I := 0 to Cols - 1 do
+    Inc(WSum, D.Weights[I]);
+  if WSum <= 0 then
+    WSum := 1;
+  SetLength(ColX, Cols + 1);
+  ColX[0] := Mg;
+  CumW := 0;
+  for I := 0 to Cols - 1 do
+  begin
+    Inc(CumW, D.Weights[I]);
+    ColX[I + 1] := Mg + (TblW * CumW) div WSum;
+  end;
+
+  { --- шапка таблицы --- }
+  SetFont(9, True);
+  for J := 0 to Cols - 1 do
+  begin
+    WrapTwo(C, D.Headers[J], ColX[J + 1] - ColX[J] - 2 * Px(1.5), L1, L2);
+    if L2 = '' then
+      PutText(L1, ColX[J], ColX[J + 1],
+        TableTop + (HeadH - C.TextHeight('Ag')) div 2, 1)
+    else
+    begin
+      Y := TableTop + (HeadH - 2 * C.TextHeight('Ag')) div 2;
+      PutText(L1, ColX[J], ColX[J + 1], Y, 1);
+      PutText(L2, ColX[J], ColX[J + 1], Y + C.TextHeight('Ag'), 1);
+    end;
+  end;
+
+  { --- строки --- }
+  SetFont(9, False);
+  FirstRow := (PageNo - 1) * PerPage;
+  LastRow := FirstRow + PerPage - 1;
+  if LastRow > Rows - 1 then
+    LastRow := Rows - 1;
+  Y := TableTop + HeadH;
+  for I := FirstRow to LastRow do
+  begin
+    for J := 0 to Cols - 1 do
+      PutText(D.Rows[I][J], ColX[J], ColX[J + 1], Y + (RowH - TextH) div 2, 0);
+    Inc(Y, RowH);
+  end;
+  TblBottom := Y;
+
+  if Rows = 0 then
+  begin
+    TblBottom := TableTop + HeadH + RowH;
+    PutText('Нет данных', ColX[0], ColX[Cols], TableTop + HeadH + (RowH - TextH) div 2, 1);
+  end;
+
+  { --- линии сетки --- }
+  C.Pen.Width := LineW;
+  Y := TableTop + HeadH;
+  while Y < TblBottom do
+  begin
+    HLine(ColX[0], ColX[Cols], Y);
+    Inc(Y, RowH);
+  end;
+  for J := 1 to Cols - 1 do
+    VLine(ColX[J], TableTop, TblBottom);
+
+  { жирная рамка и линия под шапкой }
+  C.Pen.Width := LineW * 2;
+  HLine(ColX[0], ColX[Cols], TableTop);
+  HLine(ColX[0], ColX[Cols], TableTop + HeadH);
+  HLine(ColX[0], ColX[Cols], TblBottom);
+  VLine(ColX[0], TableTop, TblBottom);
+  VLine(ColX[Cols], TableTop, TblBottom);
+  C.Pen.Width := LineW;
+
+  { --- подвал --- }
+  SetFont(8, False);
+  Y := H - Mg - FootH;
+  HLine(Mg, W - Mg, Y - Px(1));
+  C.TextOut(Mg, Y, 'Сформировано: ' + DateTimeToStr(Now));
+  S := 'Страница ' + IntToStr(PageNo) + ' из ' + IntToStr(PageCount);
+  C.TextOut(W - Mg - C.TextWidth(S), Y, S);
+end;
+
+{ Собирает данные из DBGrid: те же колонки, заголовки и порядок, что на экране }
+procedure CollectReport(Grid: TDBGrid; var D: TReportData);
+var
+  DS: TDataSet;
+  BM: TBookmark;
+  I, J, N, Cnt: Integer;
+  Idx: array of Integer;
+  F: TField;
+begin
+  DS := Grid.DataSource.DataSet;
+
+  { видимые колонки таблицы }
+  Cnt := 0;
+  SetLength(Idx, Grid.Columns.Count);
+  for I := 0 to Grid.Columns.Count - 1 do
+    if Grid.Columns[I].Visible then
+    begin
+      Idx[Cnt] := I;
+      Inc(Cnt);
+    end;
+  SetLength(D.Headers, Cnt);
+  SetLength(D.Weights, Cnt);
+  for J := 0 to Cnt - 1 do
+  begin
+    D.Headers[J] := StringReplace(Grid.Columns[Idx[J]].Title.Caption,
+      '_', ' ', [rfReplaceAll]);
+    D.Weights[J] := Grid.Columns[Idx[J]].Width;
+  end;
+
+  { строки }
+  SetLength(D.Rows, 0);
+  N := 0;
+  DS.DisableControls;
+  BM := DS.GetBookmark;
+  try
+    DS.First;
+    while not DS.Eof do
+    begin
+      SetLength(D.Rows, N + 1);
+      SetLength(D.Rows[N], Cnt);
+      for J := 0 to Cnt - 1 do
+      begin
+        F := Grid.Columns[Idx[J]].Field;
+        if F <> nil then
+          D.Rows[N][J] := F.DisplayText
+        else
+          D.Rows[N][J] := '';
+      end;
+      Inc(N);
+      DS.Next;
+    end;
+  finally
+    { возвращаем курсор на ту запись, где стоял пользователь }
+    if BM <> nil then
+    begin
+      if DS.BookmarkValid(BM) then
+        DS.GotoBookmark(BM);
+      DS.FreeBookmark(BM);
+    end;
+    DS.EnableControls;
+  end;
+end;
+
+{ Просим принтер печатать на A4 в альбомной ориентации }
+procedure SetPrinterA4Landscape;
+var
+  Device, Driver, Port: array[0..255] of Char;
+  HDevMode: THandle;
+  DevMode: PDeviceMode;
+begin
+  Printer.Orientation := poLandscape;
+  Printer.GetPrinter(Device, Driver, Port, HDevMode);
+  if HDevMode <> 0 then
+  begin
+    DevMode := GlobalLock(HDevMode);
+    if DevMode <> nil then
+    try
+      DevMode^.dmFields := DevMode^.dmFields or DM_PAPERSIZE or DM_ORIENTATION;
+      DevMode^.dmPaperSize := DMPAPER_A4;
+      DevMode^.dmOrientation := DMORIENT_LANDSCAPE;
+    finally
+      GlobalUnlock(HDevMode);
+    end;
+    Printer.SetPrinter(Device, Driver, Port, HDevMode);
+  end;
+end;
+
+procedure PrintReport(const D: TReportData);
+var
+  P, Pages, DPI: Integer;
+begin
+  if Printer.Printers.Count = 0 then
+  begin
+    MessageDlg('В системе не установлен ни один принтер.', mtError, [mbOK], 0);
+    Exit;
+  end;
+  SetPrinterA4Landscape;
+  Printer.Title := D.Title;
+  Printer.BeginDoc;
+  try
+    DPI := GetDeviceCaps(Printer.Canvas.Handle, LOGPIXELSX);
+    P := 1;
+    Pages := 1;                           // уточнится при первой отрисовке
+    while P <= Pages do
+    begin
+      if P > 1 then
+        Printer.NewPage;
+      PaintReportPage(Printer.Canvas, Printer.PageWidth, Printer.PageHeight,
+        DPI, P, D, Pages);
+      Inc(P);
+    end;
+    Printer.EndDoc;
+  except
+    Printer.Abort;
+    raise;
+  end;
+end;
+
+{ ======================================================================
+  ОКНО ПРЕДПРОСМОТРА: лист A4 на экране + кнопки Печать / Назад / Далее.
+  Создаётся целиком в коде, отдельный .dfm не нужен.
+  ====================================================================== }
+type
+  TReportPreview = class(TForm)
+  private
+    FData: TReportData;
+    FPage, FPages: Integer;
+    FImage: TImage;
+    FInfo: TLabel;
+    FBtnPrev, FBtnNext: TButton;
+    procedure ShowPage;
+    procedure PrevClick(Sender: TObject);
+    procedure NextClick(Sender: TObject);
+    procedure PrintClick(Sender: TObject);
+    procedure CloseClick(Sender: TObject);
+    procedure FormKey(Sender: TObject; var Key: Word; Shift: TShiftState);
+  public
+    constructor CreateReport(AOwner: TComponent; const AData: TReportData);
+  end;
+
+constructor TReportPreview.CreateReport(AOwner: TComponent;
+  const AData: TReportData);
+var
+  Bar: TPanel;
+  Box: TScrollBox;
+
+  function MakeBtn(const ACaption: string; ALeft, AWidth: Integer;
+    AClick: TNotifyEvent): TButton;
+  begin
+    Result := TButton.Create(Self);
+    Result.Parent := Bar;
+    Result.SetBounds(ALeft, 8, AWidth, 26);
+    Result.Caption := ACaption;
+    Result.OnClick := AClick;
+  end;
+
+begin
+  inherited CreateNew(AOwner);
+  FData := AData;
+  FPage := 1;
+  FPages := 1;
+  Caption := 'Предпросмотр отчёта (лист A4, чёрно-белый)';
+  Position := poScreenCenter;
+  Width := 1180;
+  Height := 780;
+  KeyPreview := True;
+  OnKeyDown := FormKey;
+
+  Bar := TPanel.Create(Self);
+  Bar.Parent := Self;
+  Bar.Align := alTop;
+  Bar.Height := 42;
+  Bar.BevelOuter := bvNone;
+  Bar.Caption := '';
+
+  MakeBtn('Печать', 8, 90, PrintClick);
+  FBtnPrev := MakeBtn('< Назад', 106, 90, PrevClick);
+  FBtnNext := MakeBtn('Далее >', 204, 90, NextClick);
+  MakeBtn('Закрыть', 302, 90, CloseClick);
+
+  FInfo := TLabel.Create(Self);
+  FInfo.Parent := Bar;
+  FInfo.SetBounds(410, 14, 200, 13);
+
+  Box := TScrollBox.Create(Self);
+  Box.Parent := Self;
+  Box.Align := alClient;
+  Box.Color := clAppWorkSpace;
+
+  FImage := TImage.Create(Self);
+  FImage.Parent := Box;
+  FImage.SetBounds(10, 10,
+    Round(PAGE_W_MM * PREVIEW_DPI / 25.4),
+    Round(PAGE_H_MM * PREVIEW_DPI / 25.4));
+
+  ShowPage;
+end;
+
+procedure TReportPreview.ShowPage;
+begin
+  with FImage.Picture.Bitmap do
+  begin
+    Width := FImage.Width;
+    Height := FImage.Height;
+  end;
+  PaintReportPage(FImage.Picture.Bitmap.Canvas, FImage.Width, FImage.Height,
+    PREVIEW_DPI, FPage, FData, FPages);
+  FInfo.Caption := 'Страница ' + IntToStr(FPage) + ' из ' + IntToStr(FPages);
+  FBtnPrev.Enabled := FPage > 1;
+  FBtnNext.Enabled := FPage < FPages;
+  FImage.Invalidate;
+end;
+
+procedure TReportPreview.PrevClick(Sender: TObject);
+begin
+  if FPage > 1 then
+  begin
+    Dec(FPage);
+    ShowPage;
+  end;
+end;
+
+procedure TReportPreview.NextClick(Sender: TObject);
+begin
+  if FPage < FPages then
+  begin
+    Inc(FPage);
+    ShowPage;
+  end;
+end;
+
+procedure TReportPreview.PrintClick(Sender: TObject);
+begin
+  try
+    PrintReport(FData);
+  except
+    on E: Exception do
+      MessageDlg('Ошибка печати: ' + E.Message, mtError, [mbOK], 0);
+  end;
+end;
+
+procedure TReportPreview.CloseClick(Sender: TObject);
+begin
+  Close;
+end;
+
+procedure TReportPreview.FormKey(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  if Key = VK_ESCAPE then
+    Close;
+end;
+
+{ Из названия района берем первое слово: "Опытное Поле" -> "Опытное",
+  "Бирофельд-александровка" -> "Бирофельд" }
+function TForm3.DistrictKey: string;
+var
+  S: string;
+  P: Integer;
+begin
+  S := Trim(RaionName);
+  P := Pos('-', S);
+  if P > 0 then
+    S := Trim(Copy(S, 1, P - 1));
+  P := Pos(' ', S);
+  if P > 0 then
+    S := Copy(S, 1, P - 1);
+  Result := S;
+end;
+
+procedure TForm3.RefreshZapros;
+begin
+  try
+    DataModule4.OpenZapros(DistrictKey);
+    Panel1.Caption := RaionName;
+  except
+    on E: Exception do
+      MessageDlg('Не удалось загрузить список участков: ' + E.Message,
+        mtError, [mbOK], 0);
+  end;
+end;
+
+procedure TForm3.ShowAllRecords;
+begin
+  try
+    DataModule4.OpenZapros('');
+    Panel1.Caption := 'Все районы';
+  except
+    on E: Exception do
+      MessageDlg('Не удалось загрузить список участков: ' + E.Message,
+        mtError, [mbOK], 0);
+  end;
+end;
+
+function TForm3.FindInZapros(const S: string): Boolean;
+var
+  N, Code: Integer;
+begin
+  Result := False;
+  if not DataModule4.Zapros.Active then
+    Exit;
+  if DataModule4.Zapros.Locate('Кадастровый_номер', S, [loPartialKey]) then
+  begin
+    Result := True;
+    Exit;
+  end;
+  Val(S, N, Code);
+  if Code = 0 then
+    Result := DataModule4.Zapros.Locate('Номер_поля', N, []);
+end;
+
+procedure TForm3.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  Action := caHide;
+  Form2.Show;
+end;
+
+{ ======================================================================
+  ИКОНКА ВЫБРАННОЙ ЗАПИСИ
+  Файл ищется в папке  <папка exe>\img\icons\  по имени культуры:
+  Пшеница.bmp / Пшеница.ico / Пшеница.jpg ... Если файла нет - default.*
+  ====================================================================== }
+const
+  ICON_FIELD = 'Культура';     // поле запроса, по которому выбирается картинка
+  ICON_DIR = 'img\icons\';     // папка с картинками рядом с exe
+
+function TForm3.TryLoadIcon(const AName: string): Boolean;
+const
+  Exts: array[0..3] of string = ('.bmp', '.ico', '.jpg', '.png');
+var
+  Base, FileName: string;
+  I: Integer;
+begin
+  Result := False;
+  if AName = '' then
+    Exit;
+  { убираем символы, недопустимые в имени файла }
+  FileName := AName;
+  for I := 1 to Length(FileName) do
+    if FileName[I] in ['\', '/', ':', '*', '?', '"', '<', '>', '|'] then
+      FileName[I] := '_';
+  Base := ExtractFilePath(Application.ExeName) + ICON_DIR + FileName;
+
+  for I := Low(Exts) to High(Exts) do
+    if FileExists(Base + Exts[I]) then
+    try
+      Image1.Picture.LoadFromFile(Base + Exts[I]);
+      Result := True;
+      Exit;
+    except
+      { формат не поддерживается этой версией Delphi - пробуем следующий }
+    end;
+end;
+
+procedure TForm3.ShowIcon;
+var
+  Key: string;
+  F: TField;
+begin
+  Key := '';
+  if DataModule4.Zapros.Active and (not DataModule4.Zapros.IsEmpty) then
+  begin
+    F := DataModule4.Zapros.FindField(ICON_FIELD);
+    if F <> nil then
+      Key := Trim(F.AsString);
+  end;
+
+  { та же культура - картинку перезагружать не нужно }
+  if (Key = FIconKey) and (Image1.Picture.Graphic <> nil) then
+    Exit;
+  FIconKey := Key;
+
+  if Key = '' then
+    Label1.Caption := 'Нет данных'
+  else
+    Label1.Caption := Key;
+
+  if not (TryLoadIcon(Key) or TryLoadIcon('default')) then
+    Image1.Picture.Assign(nil);           // нет ни иконки, ни default
+end;
+
+procedure TForm3.ZaprosDataChange(Sender: TObject; Field: TField);
+begin
+  ShowIcon;       // вызывается при каждой смене текущей записи
+end;
+
+procedure TForm3.FormShow(Sender: TObject);
+begin
+  if RaionName = '' then
+    RaionName := 'Опытное Поле';
+  { подписываемся на смену текущей записи запроса }
+  if FLink = nil then
+  begin
+    FLink := TDataSource.Create(Self);
+    FLink.DataSet := DataModule4.Zapros;
+    FLink.OnDataChange := ZaprosDataChange;
+  end;
+  RefreshZapros;
+end;
+
+procedure TForm3.BitBtn6Click(Sender: TObject);
+var
+  D: TReportData;
+  Preview: TReportPreview;
+begin
+  if (not DataModule4.Zapros.Active) or DataModule4.Zapros.IsEmpty then
+  begin
+    MessageDlg('Нет записей для отчёта.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  CollectReport(DBGrid1, D);
+  D.Title := 'Отчёт по земельным участкам';
+  D.Subtitle := 'Район: ' + Panel1.Caption +
+    '     Записей: ' + IntToStr(Length(D.Rows));
+
+  Preview := TReportPreview.CreateReport(Self, D);
+  try
+    Preview.ShowModal;
+  finally
+    Preview.Free;
+  end;
+end;
+
+procedure TForm3.BitBtn3Click(Sender: TObject);
+begin
+  if not DataModule4.Glavnai.Active then
+  begin
+    MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
+    Exit;
+  end;
+  try
+    DataModule4.Glavnai.Append;
+  except
+    on E: Exception do
+    begin
+      MessageDlg('Не удалось добавить запись: ' + E.Message, mtError, [mbOK], 0);
+      Exit;
+    end;
+  end;
+  if Dobavlen.ShowModal = mrOk then
+    RefreshZapros
+  else if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
+    DataModule4.Glavnai.Cancel;
+end;
+
+procedure TForm3.BitBtn2Click(Sender: TObject);
+begin
+  if (not DataModule4.Zapros.Active) or DataModule4.Zapros.IsEmpty then
+  begin
+    MessageDlg('Нет записей для изменения.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if not DataModule4.Glavnai.Active then
+  begin
+    MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
+    Exit;
+  end;
+  if DataModule4.Glavnai.Locate('Id_Поля',
+    DataModule4.Zapros.FieldByName('Id_Поля').AsInteger, []) then
+  begin
+    DataModule4.Glavnai.Edit;
+    if Dobavlen.ShowModal = mrOk then
+      RefreshZapros
+    else if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
+      DataModule4.Glavnai.Cancel;
+  end
+  else
+    MessageDlg('Запись не найдена в основной таблице.', mtInformation, [mbOK], 0);
+end;
+
+procedure TForm3.Button5Click(Sender: TObject);
+begin
+  if (not DataModule4.Zapros.Active) or DataModule4.Zapros.IsEmpty then
+  begin
+    MessageDlg('Нет записей для удаления.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if MessageDlg('Удалить выбранную запись?', mtConfirmation,
+    [mbYes, mbNo], 0) <> mrYes then
+    Exit;
+  if DataModule4.Glavnai.Locate('Id_Поля',
+    DataModule4.Zapros.FieldByName('Id_Поля').AsInteger, []) then
+  begin
+    try
+      DataModule4.Glavnai.Delete;
+      RefreshZapros;
+    except
+      on E: Exception do
+        MessageDlg('Не удалось удалить запись: ' + E.Message,
+          mtError, [mbOK], 0);
+    end;
+  end;
+end;
+
+procedure TForm3.BitBtn1Click(Sender: TObject);
+var
+  S: string;
+begin
+  S := Trim(Edit1.Text);
+  if S = '' then
+  begin
+    RefreshZapros;
+    Exit;
+  end;
+  if FindInZapros(S) then
+    Exit;
+  { в выбранном районе не нашли - ищем по всем записям }
+  ShowAllRecords;
+  if FindInZapros(S) then
+    Exit;
+  MessageDlg('Запись не найдена: ' + S, mtInformation, [mbOK], 0);
+end;
+
+procedure TForm3.BitBtn4Click(Sender: TObject);
+begin
+  ShowAllRecords;
+end;
+
+procedure TForm3.BitBtn5Click(Sender: TObject);
+begin
+  Hide;
+  Form2.Show;
+end;
+
+end.

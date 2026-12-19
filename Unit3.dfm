@@ -3,7 +3,7 @@ object Form3: TForm3
   Top = 150
   Caption = #1047#1077#1084#1077#1083#1100#1085#1099#1077' '#1091#1095#1072#1089#1090#1082#1080
   ClientHeight = 567
-  ClientWidth = 852
+  ClientWidth = 1076
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -15,7 +15,7 @@ object Form3: TForm3
   OnClose = FormClose
   OnShow = FormShow
   DesignSize = (
-    852
+    1076
     567)
   PixelsPerInch = 96
   TextHeight = 13
@@ -35,12 +35,11 @@ object Form3: TForm3
     Font.Style = [fsBold]
     ParentFont = False
     TabOrder = 0
-    ExplicitWidth = 769
   end
   object GroupBox1: TGroupBox
     Left = 4
     Top = 36
-    Width = 769
+    Width = 900
     Height = 64
     Caption = #1055#1086#1080#1089#1082' '#1080' '#1076#1077#1081#1089#1090#1074#1080#1103
     TabOrder = 1
@@ -87,11 +86,20 @@ object Form3: TForm3
       TabOrder = 4
       OnClick = Button5Click
     end
+    object BitBtn6: TBitBtn
+      Left = 694
+      Top = 24
+      Width = 110
+      Height = 27
+      Caption = #1054#1090#1095#1105#1090' (A4)'
+      TabOrder = 5
+      OnClick = BitBtn6Click
+    end
   end
   object DBGrid1: TDBGrid
     Left = 8
     Top = 111
-    Width = 852
+    Width = 840
     Height = 413
     Anchors = [akLeft, akTop, akRight, akBottom]
     DataSource = DataModule4.Zapros_sors
@@ -159,7 +167,7 @@ object Form3: TForm3
       end>
   end
   object BitBtn5: TBitBtn
-    Left = 751
+    Left = 975
     Top = 530
     Width = 95
     Height = 29
@@ -167,10 +175,9 @@ object Form3: TForm3
     Caption = #1053#1072#1079#1072#1076
     TabOrder = 3
     OnClick = BitBtn5Click
-    ExplicitLeft = 668
   end
   object BitBtn4: TBitBtn
-    Left = 635
+    Left = 859
     Top = 530
     Width = 110
     Height = 29
@@ -178,6 +185,33 @@ object Form3: TForm3
     Caption = #1042#1089#1077' '#1088#1072#1081#1086#1085#1099
     TabOrder = 4
     OnClick = BitBtn4Click
-    ExplicitLeft = 552
+  end
+  object GroupBox2: TGroupBox
+    Left = 856
+    Top = 111
+    Width = 212
+    Height = 200
+    Anchors = [akTop, akRight]
+    Caption = #1052#1077#1089#1090#1085#1086#1089#1090#1100
+    TabOrder = 5
+    object ImgMap: TImage
+      Left = 6
+      Top = 18
+      Width = 200
+      Height = 130
+      Center = True
+      Proportional = True
+      Stretch = True
+    end
+    object LblMap: TLabel
+      Left = 6
+      Top = 154
+      Width = 200
+      Height = 40
+      Alignment = taCenter
+      AutoSize = False
+      Caption = #1045#1074#1088#1077#1081#1089#1082#1072#1103' '#1072#1074#1090#1086#1085#1086#1084#1085#1072#1103' '#1086#1073#1083#1072#1089#1090#1100
+      WordWrap = True
+    end
   end
 end

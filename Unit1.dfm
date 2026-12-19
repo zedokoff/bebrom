@@ -16096,7 +16096,7 @@ object Form1: TForm1
       OnClick = N2Click
     end
     object N3: TMenuItem
-      Caption = #1055#1086#1083#1100#1079#1086#1074#1072#1090#1077#1083#1080
+      Caption = #1057#1086#1073#1089#1090#1074#1077#1085#1085#1080#1082#1080
       OnClick = N3Click
     end
     object N4: TMenuItem
