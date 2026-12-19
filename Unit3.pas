@@ -59,6 +59,7 @@ type
     function FindInZapros(const S: string): Boolean;
     procedure RefreshZapros;
     procedure ShowAllRecords;
+    function SyncFromServer: Boolean;   // <-- ДОБАВЛЕНО: обновить данные из MySQL
 
   private
     { ---- ДОБАВЛЕНО: иконка местности ---- }
@@ -249,6 +250,20 @@ begin
   Result := S;
 end;
 
+{ Перечитать данные из MySQL (Open Server): справочники, таблицу участков и
+  список участков выбранного района (или всех районов). Позиция в таблице
+  сохраняется. }
+function TForm3.SyncFromServer: Boolean;
+begin
+  Result := DataModule4.RefreshPoles;
+  if not Result then
+    Exit;
+  if FShowAll then
+    ShowAllRecords
+  else
+    RefreshZapros;
+end;
+
 procedure TForm3.RefreshZapros;
 begin
   try
@@ -304,10 +319,14 @@ begin
     RaionName := 'Опытное Поле';
   { ДОБАВЛЕНО: при каждом переходе по строке таблицы обновляем иконку }
   DataModule4.Zapros_sors.OnDataChange := ZaprosDataChange;
-  RefreshZapros;
+  { ОБНОВЛЕНИЕ: при каждом открытии формы заново читаем данные из MySQL
+    (Open Server) - справочники, участки и запрос по району }
+  FShowAll := False;                         { показываем район, выбранный на форме 2 }
+  SyncFromServer;
   UpdateMapIcon;                             // <-- ДОБАВЛЕНО
 end;
 
+{ «Добавить» }
 procedure TForm3.BitBtn3Click(Sender: TObject);
 begin
   if not DataModule4.Glavnai.Active then
@@ -315,22 +334,38 @@ begin
     MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
     Exit;
   end;
+  { актуализируем справочники и таблицу перед открытием формы }
+  if not DataModule4.RefreshPoles then
+    Exit;
   try
     DataModule4.Glavnai.Append;
   except
     on E: Exception do
     begin
-      MessageDlg('Не удалось добавить запись: ' + E.Message, mtError, [mbOK], 0);
+      DataModule4.ShowDbError('Не удалось добавить запись.', E);
       Exit;
     end;
   end;
+
   if Dobavlen.ShowModal = mrOk then
-    RefreshZapros
-  else if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
-    DataModule4.Glavnai.Cancel;
+  begin
+    { запись сохранена - перечитываем таблицу и список участков из MySQL }
+    SyncFromServer;
+    if (not DataModule4.Zapros.IsEmpty) then
+      DataModule4.Zapros.Last;               // новая запись - в конце списка
+  end
+  else
+  begin
+    if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
+      DataModule4.Glavnai.Cancel;
+    SyncFromServer;
+  end;
 end;
 
+{ «Изменить» }
 procedure TForm3.BitBtn2Click(Sender: TObject);
+var
+  Id: Integer;
 begin
   if (not DataModule4.Zapros.Active) or DataModule4.Zapros.IsEmpty then
   begin
@@ -342,53 +377,96 @@ begin
     MessageDlg('База данных не открыта.', mtError, [mbOK], 0);
     Exit;
   end;
-  if DataModule4.Glavnai.Locate('Id_Поля',
-    DataModule4.Zapros.FieldByName('Id_Поля').AsInteger, []) then
+
+  Id := DataModule4.Zapros.FieldByName('Id_Поля').AsInteger;
+
+  { актуализируем данные: запись могли изменить или удалить в phpMyAdmin }
+  if not SyncFromServer then
+    Exit;
+
+  if (not DataModule4.Zapros.Locate('Id_Поля', Id, [])) or
+     (not DataModule4.Glavnai.Locate('Id_Поля', Id, [])) then
   begin
+    MessageDlg('Запись уже удалена в базе данных. Список обновлён.',
+      mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
+  try
     DataModule4.Glavnai.Edit;
-    if Dobavlen.ShowModal = mrOk then
-      RefreshZapros
-    else if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
+  except
+    on E: Exception do
+    begin
+      DataModule4.ShowDbError('Не удалось начать изменение записи.', E);
+      Exit;
+    end;
+  end;
+
+  if Dobavlen.ShowModal <> mrOk then
+  begin
+    if DataModule4.Glavnai.State in [dsEdit, dsInsert] then
       DataModule4.Glavnai.Cancel;
-  end
-  else
-    MessageDlg('Запись не найдена в основной таблице.', mtInformation, [mbOK], 0);
+  end;
+  { после изменения (или отмены) заново читаем данные из MySQL }
+  SyncFromServer;
+  DataModule4.Zapros.Locate('Id_Поля', Id, []);
 end;
 
+{ «Удалить» }
 procedure TForm3.Button5Click(Sender: TObject);
+var
+  Id: Integer;
 begin
   if (not DataModule4.Zapros.Active) or DataModule4.Zapros.IsEmpty then
   begin
     MessageDlg('Нет записей для удаления.', mtInformation, [mbOK], 0);
     Exit;
   end;
+
+  Id := DataModule4.Zapros.FieldByName('Id_Поля').AsInteger;
+
+  { актуализируем данные перед удалением }
+  if not SyncFromServer then
+    Exit;
+  if not DataModule4.Zapros.Locate('Id_Поля', Id, []) then
+  begin
+    MessageDlg('Запись уже удалена в базе данных. Список обновлён.',
+      mtInformation, [mbOK], 0);
+    Exit;
+  end;
+
   if MessageDlg('Удалить выбранную запись?', mtConfirmation,
     [mbYes, mbNo], 0) <> mrYes then
     Exit;
-  if DataModule4.Glavnai.Locate('Id_Поля',
-    DataModule4.Zapros.FieldByName('Id_Поля').AsInteger, []) then
+
+  if not DataModule4.Glavnai.Locate('Id_Поля', Id, []) then
   begin
-    try
-      DataModule4.Glavnai.Delete;
-      RefreshZapros;
-    except
-      on E: Exception do
-        MessageDlg('Не удалось удалить запись: ' + E.Message,
-          mtError, [mbOK], 0);
-    end;
+    MessageDlg('Запись не найдена в основной таблице.', mtInformation,
+      [mbOK], 0);
+    Exit;
   end;
+
+  try
+    DataModule4.Glavnai.Delete;
+  except
+    on E: Exception do
+      DataModule4.ShowDbError('Не удалось удалить запись.', E);
+  end;
+  { в любом случае (успех или ошибка) - заново читаем данные из MySQL }
+  SyncFromServer;
 end;
 
+{ «Найти» }
 procedure TForm3.BitBtn1Click(Sender: TObject);
 var
   S: string;
 begin
   S := Trim(Edit1.Text);
-  if S = '' then
-  begin
-    RefreshZapros;
+  { поиск всегда идёт по свежим данным из MySQL }
+  if not SyncFromServer then
     Exit;
-  end;
+  if S = '' then
+    Exit;
   if FindInZapros(S) then
     Exit;
   { В выбранном районе не нашли - ищем по всем записям }
@@ -922,3 +1000,4 @@ begin
 end;
 
 end.
+

@@ -22,7 +22,7 @@ object Form3: TForm3
   object Panel1: TPanel
     Left = 0
     Top = 0
-    Width = 852
+    Width = 1076
     Height = 41
     Align = alTop
     BevelOuter = bvNone

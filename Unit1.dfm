@@ -16099,17 +16099,13 @@ object Form1: TForm1
       Caption = #1057#1086#1073#1089#1090#1074#1077#1085#1085#1080#1082#1080
       OnClick = N3Click
     end
-    object N4: TMenuItem
-      Caption = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077
-      OnClick = N4Click
-    end
     object N6: TMenuItem
       Caption = #1057#1087#1088#1072#1074#1086#1095#1085#1080#1082
       OnClick = N6Click
     end
-    object N5: TMenuItem
-      Caption = #1047#1072#1082#1088#1099#1090#1100
-      OnClick = N5Click
+    object N4: TMenuItem
+      Caption = #1054' '#1087#1088#1086#1075#1088#1072#1084#1084#1077
+      OnClick = N4Click
     end
   end
 end

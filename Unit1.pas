@@ -15,7 +15,6 @@ type
     N2: TMenuItem;
     N3: TMenuItem;
     N4: TMenuItem;
-    N5: TMenuItem;
     N6: TMenuItem;
     procedure N5Click(Sender: TObject);
     procedure N6Click(Sender: TObject);

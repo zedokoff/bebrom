@@ -1,5 +1,5 @@
 unit Dm;
-
+
 { ------------------------------------------------------------------
   Модуль данных. База: MySQL / MariaDB (Open Server Panel) через ADO + ODBC.
   Раньше: Access (.mdb) через Jet 4.0.
@@ -70,11 +70,33 @@ type
     procedure DetectColumns;
     procedure CreateHimLookupField;
     function BuildZaprosSQL: string;
+    function PingServer: Boolean;
+    function KeyFieldOf(T: TDataSet): TField;
+    procedure ReopenAllTables;
   public
-    { Открыть запрос участков; DistrictKey - строка фильтра по району ('' = все) }
+    { Открыть запрос участков; DistrictKey - строка фильтра по району ('' = все).
+      Позиция курсора (по Id_Поля) сохраняется. }
     procedure OpenZapros(const DistrictKey: string);
-    { Перечитать данные из MySQL (вызывать после Post/Delete, если нужно) }
+
+    { ---------- ОБНОВЛЕНИЕ ДАННЫХ С OPEN SERVER (MySQL) ---------- }
+    { Проверить связь с MySQL; если Open Server перезапускали - переподключиться
+      и заново открыть таблицы }
+    function EnsureConnection: Boolean;
+    { Перечитать одну таблицу из MySQL. Запись, которую правят в данный момент,
+      не трогаем. Курсор возвращается на ту же запись (или в конец - ToLast) }
+    procedure RefreshTable(T: TADOTable; ToLast: Boolean = False);
+    { Справочники: Культура, Районы, Собственники КФХ, Состояние }
+    function RefreshLookups: Boolean;
+    { Справочники + таблица участков (Информация о поле) }
+    function RefreshPoles: Boolean;
+    { Всё: справочники, участки, химический анализ и запрос Zapros }
+    function RefreshAll: Boolean;
+    { Старое имя - то же самое, что RefreshAll }
     procedure RefreshData;
+    { Понятный пользователю текст ошибки базы данных }
+    function FriendlyError(E: Exception): string;
+    procedure ShowDbError(const Prefix: string; E: Exception);
+
     property PoleTable: string read FPoleTable;
     property OrgColumn: string read FOrgColumn;
   end;
@@ -458,62 +480,313 @@ begin
     ' LEFT JOIN ' + Q(K) + ' ON ' + Col(T, 'Культура') + ' = ' + Col(K, 'Id_Культуры') +
     ' LEFT JOIN ' + Q(O) + ' ON ' + Col(T, 'Собственик_КФХ') + ' = ' + Col(O, 'Id_СобственикКФХ') +
     ' LEFT JOIN ' + Q(S) + ' ON ' + Col(T, 'Состояние') + ' = ' + Col(S, 'Id_Состояние') +
-    ' LEFT JOIN ' + Q(R) + ' ON ' + Col(T, 'Районы_Биробиджана') + ' = ' + Col(R, 'Id_района');
+    ' LEFT JOIN ' + Q(R) + ' ON ' + Col(T, 'Районы_Биробиджана') + ' = ' + Col(R, 'Id_района') +
+    ' ORDER BY ' + Col(T, 'Id_Поля');
 end;
 
 procedure TDataModule4.OpenZapros(const DistrictKey: string);
 var
   Alias, F1: string;
+  F: TField;
+  SavedId: Integer;
+  HasId: Boolean;
 begin
   FLastDistrictKey := DistrictKey;
 
-  Zapros.Close;
-  Zapros.Filter := '';
-  Zapros.Filtered := False;
-  Zapros.SQL.Text := BuildZaprosSQL;
-  Zapros.Open;
-  if DistrictKey = '' then
-    Exit;
-
-  { Условие фильтра: по названию района и (если есть) по доп. столбцу }
-  F1 := 'Районы_Биробиджана';
-  if FRaionAltColumn <> '' then
+  { запоминаем текущую запись, чтобы после обновления вернуться на неё }
+  HasId := False;
+  SavedId := 0;
+  if Zapros.Active and (not Zapros.IsEmpty) then
   begin
-    Alias := StringReplace(FRaionAltColumn, ' ', '_', [rfReplaceAll]);
-    F1 := Alias;
+    F := Zapros.FindField('Id_Поля');
+    if (F <> nil) and (not F.IsNull) then
+    begin
+      SavedId := F.AsInteger;
+      HasId := True;
+    end;
   end;
 
+  Zapros.DisableControls;
   try
-    { сначала точное совпадение }
-    Zapros.Filter := '(' + F1 + ' = ' + QuotedStr(DistrictKey) + ') OR ' +
-      '(Районы_Биробиджана = ' + QuotedStr(DistrictKey) + ')';
-    Zapros.Filtered := True;
+    Zapros.Close;
+    Zapros.Filter := '';
+    Zapros.Filtered := False;
+    Zapros.SQL.Text := BuildZaprosSQL;
+    Zapros.Open;
 
-    { если ничего не нашли - ищем по началу строки }
-    if Zapros.IsEmpty then
+    if DistrictKey <> '' then
     begin
-      Zapros.Filtered := False;
-      Zapros.Filter := '(' + F1 + ' LIKE ' + QuotedStr(DistrictKey + '*') + ') OR ' +
-        '(Районы_Биробиджана LIKE ' + QuotedStr(DistrictKey + '*') + ')';
-      Zapros.Filtered := True;
+      { Условие фильтра: по названию района и (если есть) по доп. столбцу }
+      F1 := 'Районы_Биробиджана';
+      if FRaionAltColumn <> '' then
+      begin
+        Alias := StringReplace(FRaionAltColumn, ' ', '_', [rfReplaceAll]);
+        F1 := Alias;
+      end;
+
+      try
+        { сначала точное совпадение }
+        Zapros.Filter := '(' + F1 + ' = ' + QuotedStr(DistrictKey) + ') OR ' +
+          '(Районы_Биробиджана = ' + QuotedStr(DistrictKey) + ')';
+        Zapros.Filtered := True;
+
+        { если ничего не нашли - ищем по началу строки }
+        if Zapros.IsEmpty then
+        begin
+          Zapros.Filtered := False;
+          Zapros.Filter := '(' + F1 + ' LIKE ' + QuotedStr(DistrictKey + '*') + ') OR ' +
+            '(Районы_Биробиджана LIKE ' + QuotedStr(DistrictKey + '*') + ')';
+          Zapros.Filtered := True;
+        end;
+      except
+        Zapros.Filtered := False;
+      end;
+    end;
+
+    if HasId and (not Zapros.IsEmpty) then
+      Zapros.Locate('Id_Поля', SavedId, []);
+  finally
+    Zapros.EnableControls;
+  end;
+end;
+
+{ ====================================================================
+  ОБНОВЛЕНИЕ ДАННЫХ С OPEN SERVER
+  ==================================================================== }
+
+{ Проверка «жив ли» MySQL: простой запрос SELECT 1 }
+function TDataModule4.PingServer: Boolean;
+var
+  Qry: TADOQuery;
+begin
+  Result := False;
+  if not ADOConnection1.Connected then
+    Exit;
+  try
+    Qry := TADOQuery.Create(nil);
+    try
+      Qry.Connection := ADOConnection1;
+      Qry.SQL.Text := 'SELECT 1';
+      Qry.Open;
+      Result := True;
+    finally
+      Qry.Free;
     end;
   except
-    Zapros.Filtered := False;
+    Result := False;
+  end;
+end;
+
+{ Ключевое поле таблицы: первое поле, начинающееся на «Id», иначе первое поле }
+function TDataModule4.KeyFieldOf(T: TDataSet): TField;
+var
+  I: Integer;
+begin
+  Result := nil;
+  for I := 0 to T.FieldCount - 1 do
+    if (T.Fields[I].FieldKind = fkData) and
+       (Pos('ID', UpperCase(T.Fields[I].FieldName)) = 1) then
+    begin
+      Result := T.Fields[I];
+      Exit;
+    end;
+  for I := 0 to T.FieldCount - 1 do
+    if T.Fields[I].FieldKind = fkData then
+    begin
+      Result := T.Fields[I];
+      Exit;
+    end;
+end;
+
+{ После переподключения (Open Server перезапускали) таблицы закрыты - открываем }
+procedure TDataModule4.ReopenAllTables;
+begin
+  if not Glavnai.Active then Glavnai.Open;
+  if not Kyltyra.Active then Kyltyra.Open;
+  if not Raion.Active then Raion.Open;
+  if not Cobstvenik_KFX.Active then Cobstvenik_KFX.Open;
+  if not Costoinie.Active then Costoinie.Open;
+  if not Xim_analis.Active then Xim_analis.Open;
+  OpenZapros(FLastDistrictKey);
+end;
+
+function TDataModule4.EnsureConnection: Boolean;
+begin
+  Result := False;
+
+  { 0) при запуске программы подключиться не удалось (Open Server был выключен) -
+       повторяем полную инициализацию; настройки bebrom.ini читаются заново }
+  if FPoleTable = '' then
+  begin
+    DataModuleCreate(nil);
+    Result := ADOConnection1.Connected and Glavnai.Active;
+    Exit;
+  end;
+
+  { 1) соединение живо? }
+  if ADOConnection1.Connected and PingServer then
+  begin
+    Result := True;
+    Exit;
+  end;
+
+  { 2) нет - пробуем переподключиться (Open Server мог быть перезапущен) }
+  try
+    try
+      ADOConnection1.Connected := False;
+    except
+      { закрытие оборванного соединения может вызвать ошибку - не страшно }
+    end;
+    ADOConnection1.ConnectionString := BuildConnectionString;
+    ADOConnection1.Connected := True;
+    ReopenAllTables;
+    Result := True;
+  except
+    on E: Exception do
+      MessageDlg('Нет связи с базой данных MySQL.' + #13#10 +
+        'Сервер: ' + FServer + ':' + FPort + ', база: ' + FDatabase +
+        #13#10 + #13#10 + E.Message + #13#10 + #13#10 +
+        'Запустите Open Server и включите модуль MySQL, затем повторите действие.',
+        mtError, [mbOK], 0);
+  end;
+end;
+
+procedure TDataModule4.RefreshTable(T: TADOTable; ToLast: Boolean);
+var
+  KeyF: TField;
+  KeyName: string;
+  KeyVal: Variant;
+  HaveKey: Boolean;
+begin
+  if (T = nil) or (not T.Active) then
+    Exit;
+  { запись, которую сейчас правят, не трогаем }
+  if T.State in dsEditModes then
+    Exit;
+
+  HaveKey := False;
+  KeyName := '';
+  KeyVal := 0;
+  KeyF := KeyFieldOf(T);
+  if (KeyF <> nil) and (not T.IsEmpty) and (not KeyF.IsNull) then
+  begin
+    KeyName := KeyF.FieldName;
+    KeyVal := KeyF.Value;
+    HaveKey := True;
+  end;
+
+  T.DisableControls;
+  try
+    T.Requery;
+    if not T.IsEmpty then
+    begin
+      if ToLast then
+        T.Last
+      else if HaveKey then
+        T.Locate(KeyName, KeyVal, []);
+    end;
+  finally
+    T.EnableControls;
+  end;
+end;
+
+function TDataModule4.RefreshLookups: Boolean;
+begin
+  Result := False;
+  if not EnsureConnection then
+    Exit;
+  try
+    RefreshTable(Kyltyra);
+    RefreshTable(Raion);
+    RefreshTable(Cobstvenik_KFX);
+    RefreshTable(Costoinie);
+    Result := True;
+  except
+    on E: Exception do
+      ShowDbError('Не удалось обновить справочники из базы данных.', E);
+  end;
+end;
+
+function TDataModule4.RefreshPoles: Boolean;
+begin
+  Result := RefreshLookups;
+  if not Result then
+    Exit;
+  try
+    RefreshTable(Glavnai);
+  except
+    on E: Exception do
+    begin
+      Result := False;
+      ShowDbError('Не удалось обновить таблицу участков.', E);
+    end;
+  end;
+end;
+
+function TDataModule4.RefreshAll: Boolean;
+begin
+  Result := RefreshPoles;
+  if not Result then
+    Exit;
+  try
+    RefreshTable(Xim_analis);
+    OpenZapros(FLastDistrictKey);
+  except
+    on E: Exception do
+    begin
+      Result := False;
+      ShowDbError('Не удалось обновить данные из базы данных.', E);
+    end;
   end;
 end;
 
 procedure TDataModule4.RefreshData;
 begin
-  { Перечитать справочники и основную таблицу; затем запрос с прежним фильтром }
-  if Glavnai.Active then Glavnai.Requery;
-  if Kyltyra.Active then Kyltyra.Requery;
-  if Raion.Active then Raion.Requery;
-  if Cobstvenik_KFX.Active then Cobstvenik_KFX.Requery;
-  if Costoinie.Active then Costoinie.Requery;
-  if Xim_analis.Active then Xim_analis.Requery;
-  if ADOConnection1.Connected then
-    OpenZapros(FLastDistrictKey);
+  RefreshAll;
+end;
+
+{ ---------------- Тексты ошибок ---------------- }
+
+function TDataModule4.FriendlyError(E: Exception): string;
+var
+  L: string;
+begin
+  Result := E.Message;
+  L := AnsiLowerCase(E.Message);
+
+  if (Pos('foreign key', L) > 0) or (Pos('parent row', L) > 0) or
+     (Pos('child row', L) > 0) or (Pos('внешн', L) > 0) then
+    Result := 'Запись используется в других таблицах (участки или химический ' +
+      'анализ). Сначала удалите или измените связанные записи.' +
+      #13#10 + #13#10 + E.Message
+  else if (Pos('duplicate entry', L) > 0) or (Pos('дублир', L) > 0) or
+          (Pos('повторя', L) > 0) then
+    Result := 'Такая запись уже есть в базе (повторяющееся значение).' +
+      #13#10 + #13#10 + E.Message
+  else if (Pos('cannot be located', L) > 0) or
+          (Pos('невозможно найти для обновления', L) > 0) or
+          (Pos('невозможно найти', L) > 0) or
+          (Pos('too many rows', L) > 0) then
+    Result := 'Запись уже изменена или удалена в базе данных (например, ' +
+      'в phpMyAdmin). Данные обновлены - повторите действие.' +
+      #13#10 + #13#10 + E.Message
+  else if (Pos('gone away', L) > 0) or (Pos('lost connection', L) > 0) or
+          (Pos('communication link', L) > 0) or (Pos('разорвано', L) > 0) or
+          (Pos('connection', L) > 0) or (Pos('соединени', L) > 0) then
+    Result := 'Потеряна связь с MySQL. Проверьте, что Open Server запущен ' +
+      'и модуль MySQL включён.' + #13#10 + #13#10 + E.Message
+  else if (Pos('cannot insert null', L) > 0) or
+          (Pos('doesn''t have a default value', L) > 0) or
+          (Pos('cannot be null', L) > 0) or
+          (Pos('не может быть null', L) > 0) then
+    Result := 'Заполнены не все обязательные поля.' + #13#10 + #13#10 + E.Message;
+end;
+
+procedure TDataModule4.ShowDbError(const Prefix: string; E: Exception);
+begin
+  MessageDlg(Prefix + #13#10 + #13#10 + FriendlyError(E), mtError, [mbOK], 0);
 end;
 
 end.
 
+

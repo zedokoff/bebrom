@@ -46,24 +46,47 @@ uses Dm;
 
 {$R *.dfm}
 
+{ При каждом открытии формы заново читаем справочники из MySQL
+  (Культура, Состояние, Собственники КФХ, Районы), чтобы в выпадающих
+  списках были данные, добавленные в Open Server / phpMyAdmin }
 procedure TDobavlen.FormShow(Sender: TObject);
 begin
   if not DataModule4.Glavnai.Active then
     Exit;
+
+  DataModule4.RefreshLookups;
+
   if not (DataModule4.Glavnai.State in [dsEdit, dsInsert]) then
     DataModule4.Glavnai.Append;
 end;
 
 procedure TDobavlen.Button1Click(Sender: TObject);
 begin
+  if not (DataModule4.Glavnai.State in [dsEdit, dsInsert]) then
+  begin
+    ModalResult := mrCancel;
+    Exit;
+  end;
+
+  if Trim(DataModule4.Glavnai.FieldByName('Кадастровый_номер').AsString) = '' then
+  begin
+    MessageDlg('Введите кадастровый номер участка.', mtWarning, [mbOK], 0);
+    DBEdit1.SetFocus;
+    Exit;
+  end;
+
   try
     DataModule4.Glavnai.Post;
-    ModalResult := mrOk;
   except
     on E: Exception do
-      MessageDlg('Ошибка сохранения записи: ' + E.Message,
-        mtError, [mbOK], 0);
+    begin
+      { форма остаётся открытой - пользователь может исправить данные }
+      DataModule4.ShowDbError('Ошибка сохранения записи.', E);
+      Exit;
+    end;
   end;
+  { Обновление данных из MySQL выполняет вызывающая форма (Unit3) }
+  ModalResult := mrOk;
 end;
 
 procedure TDobavlen.Button2Click(Sender: TObject);
@@ -74,3 +97,4 @@ begin
 end;
 
 end.
+

@@ -425,6 +425,15 @@ end;
 
 procedure TForm4.FormShow(Sender: TObject);
 begin
+  { ОБНОВЛЕНИЕ: при каждом открытии справочника читаем «Культура» из MySQL заново }
+  if DataModule4.EnsureConnection then
+    try
+      DataModule4.RefreshTable(DataModule4.Kyltyra);
+    except
+      on E: Exception do
+        DataModule4.ShowDbError('Не удалось обновить справочник «Культура».', E);
+    end;
+
   if not DataModule4.Kyltyra.Active then
   begin
     MessageDlg('Таблица «Культура» не открыта.', mtError, [mbOK], 0);
@@ -477,8 +486,14 @@ end;
 
 procedure TForm4.ButtonRefreshClick(Sender: TObject);
 begin
-  if DataModule4.Kyltyra.Active then
-    DataModule4.Kyltyra.Requery;
+  { кнопка «Обновить»: перечитать справочник из MySQL (позиция сохраняется) }
+  if DataModule4.EnsureConnection then
+    try
+      DataModule4.RefreshTable(DataModule4.Kyltyra);
+    except
+      on E: Exception do
+        DataModule4.ShowDbError('Не удалось обновить справочник «Культура».', E);
+    end;
   UpdateCard;
 end;
 
@@ -488,3 +503,4 @@ begin
 end;
 
 end.
+
