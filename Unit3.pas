@@ -44,7 +44,8 @@ type
     BitBtn6: TBitBtn;        // <-- ДОБАВЛЕНО: кнопка «Отчёт»
     GroupBox2: TGroupBox;    // <-- ДОБАВЛЕНО: рамка справа от таблицы
     ImgMap: TImage;          // <-- ДОБАВЛЕНО: иконка местности
-    LblMap: TLabel;          // <-- ДОБАВЛЕНО: подпись под иконкой
+    LblMap: TLabel;          // <-- ДОБАВЛЕНО: подпись под иконкой (РАЙОН)
+    LblKad: TLabel;          // <-- ИСПРАВЛЕНО: вторая строка подписи (кадастровый номер)
     procedure BitBtn1Click(Sender: TObject);
     procedure BitBtn4Click(Sender: TObject);
     procedure BitBtn2Click(Sender: TObject);
@@ -68,6 +69,8 @@ type
     function ImgDir: string;
     function DistrictIndex(const S: string): Integer;
     function RecordDistrict: Integer;
+    function RecordDistrictName: string;                                   // <-- ИСПРАВЛЕНО
+    function DistrictTitle(Idx: Integer; const DbName: string): string;    // <-- ИСПРАВЛЕНО
     procedure LoadMapPicture(const FileName: string);
     procedure UpdateMapIcon;
     procedure ZaprosDataChange(Sender: TObject; Field: TField);
@@ -270,6 +273,7 @@ begin
     DataModule4.OpenZapros(DistrictKey);
     Panel1.Caption := RaionName;
     FShowAll := False;                       // <-- ДОБАВЛЕНО
+    UpdateMapIcon;                           // <-- ИСПРАВЛЕНО: подпись района после смены режима
   except
     on E: Exception do
       MessageDlg('Не удалось загрузить список участков: ' + E.Message,
@@ -283,6 +287,7 @@ begin
     DataModule4.OpenZapros('');
     Panel1.Caption := 'Все районы';
     FShowAll := True;                        // <-- ДОБАВЛЕНО
+    UpdateMapIcon;                           // <-- ИСПРАВЛЕНО: подпись района после смены режима
   except
     on E: Exception do
       MessageDlg('Не удалось загрузить список участков: ' + E.Message,
@@ -504,6 +509,12 @@ begin
   Result := ExtractFilePath(Application.ExeName) + 'img\';
 end;
 
+const
+  { ИСПРАВЛЕНО: полные названия районов для подписи (индекс = номер в raion_N.jpg) }
+  DistrictNames: array[1..5] of string = (
+    'Биробиджанский район', 'Смидовичский район', 'Ленинский район',
+    'Октябрьский район', 'Облученский район');
+
 { По тексту определяем номер района (0 - не определён) }
 function TForm3.DistrictIndex(const S: string): Integer;
 var
@@ -523,8 +534,11 @@ begin
     Result := 5;
 end;
 
-{ Район текущей записи: смотрим столбцы района в запросе (с конца), потом
-  название района, выбранного на предыдущей форме }
+{ Район текущей записи: сначала основной столбец «Районы_Биробиджана»,
+  затем (если он не распознан) дополнительный столбец справочника районов,
+  в конце - район, выбранный на предыдущей форме.
+  ИСПРАВЛЕНО: раньше столбцы перебирались с конца, и дополнительный столбец
+  мог «перебить» основной и дать неверный район. }
 function TForm3.RecordDistrict: Integer;
 var
   Z: TDataSet;
@@ -533,16 +547,49 @@ var
 begin
   Result := 0;
   Z := DataModule4.Zapros;
-  F := Z.FindField('Районы_Биробиджана');
-  if F <> nil then
-    for I := Z.FieldCount - 1 downto F.Index do
-    begin
-      Result := DistrictIndex(Z.Fields[I].AsString);
-      if Result > 0 then
-        Exit;
-    end;
+  if Z.Active and (not Z.IsEmpty) then
+  begin
+    F := Z.FindField('Районы_Биробиджана');
+    if F <> nil then
+      for I := F.Index to Z.FieldCount - 1 do
+      begin
+        Result := DistrictIndex(Z.Fields[I].AsString);
+        if Result > 0 then
+          Exit;
+      end;
+  end;
   if not FShowAll then
     Result := DistrictIndex(RaionName);
+end;
+
+{ Название района ТАК, КАК ОНО ЗАПИСАНО В БАЗЕ (для подписи под картинкой) }
+function TForm3.RecordDistrictName: string;
+var
+  F: TField;
+begin
+  Result := '';
+  if DataModule4.Zapros.Active and (not DataModule4.Zapros.IsEmpty) then
+  begin
+    F := DataModule4.Zapros.FindField('Районы_Биробиджана');
+    if (F <> nil) and (not F.IsNull) then
+      Result := Trim(F.AsString);
+  end;
+  if (Result = '') and (not FShowAll) then
+    Result := Trim(RaionName);
+end;
+
+{ Текст подписи района: известный район - полное название; неизвестный -
+  то, что записано в базе; если в базе пусто - явная пометка.
+  ИСПРАВЛЕНО: раньше при нераспознанном районе всегда писалось
+  «Еврейская автономная область», что вводило в заблуждение. }
+function TForm3.DistrictTitle(Idx: Integer; const DbName: string): string;
+begin
+  if (Idx >= 1) and (Idx <= 5) then
+    Result := DistrictNames[Idx]
+  else if DbName <> '' then
+    Result := DbName
+  else
+    Result := 'Район не указан';
 end;
 
 procedure TForm3.LoadMapPicture(const FileName: string);
@@ -560,26 +607,49 @@ begin
   end;
 end;
 
+{ ИСПРАВЛЕНО: подпись района выводится ВСЕГДА - и для картинки района, и для
+  собственной картинки участка (раньше при картинке участка район пропадал).
+  Картинка выбирается отдельно:
+    1) img\kad\<кадастровый номер>.jpg
+    2) img\raion_N.jpg   (если файла нет - img\raion_0.jpg)
+    3) img\raion_0.jpg }
 procedure TForm3.UpdateMapIcon;
 var
   Z: TDataSet;
-  Kad, Safe, FN: string;
+  Kad, Safe, FN, DbName: string;
   Idx: Integer;
   F: TField;
+  HasRec: Boolean;
 begin
   Z := DataModule4.Zapros;
-  if (not Z.Active) or Z.IsEmpty then
-  begin
-    LoadMapPicture(ImgDir + 'raion_0.jpg');
-    LblMap.Caption := 'Еврейская автономная область';
-    Exit;
-  end;
-
-  { 1) отдельная картинка для кадастрового номера }
+  HasRec := Z.Active and (not Z.IsEmpty);
   Kad := '';
-  F := Z.FindField('Кадастровый_номер');
-  if F <> nil then
-    Kad := Trim(F.AsString);
+  DbName := '';
+  Idx := 0;
+
+  if HasRec then
+  begin
+    DbName := RecordDistrictName;
+    Idx := RecordDistrict;
+    F := Z.FindField('Кадастровый_номер');
+    if F <> nil then
+      Kad := Trim(F.AsString);
+  end
+  else if not FShowAll then
+    Idx := DistrictIndex(RaionName);     { список пуст - показываем выбранный район }
+
+  { --- подпись под картинкой: район (крупно) + кадастровый номер --- }
+  if HasRec or (Idx > 0) then
+    LblMap.Caption := DistrictTitle(Idx, DbName)
+  else
+    LblMap.Caption := 'Еврейская автономная область';
+  if Kad <> '' then
+    LblKad.Caption := 'Участок ' + Kad
+  else
+    LblKad.Caption := '';
+
+  { --- картинка --- }
+  FN := '';
   if Kad <> '' then
   begin
     Safe := StringReplace(Kad, ':', '_', [rfReplaceAll]);
@@ -587,28 +657,16 @@ begin
     Safe := StringReplace(Safe, '\', '_', [rfReplaceAll]);
     Safe := StringReplace(Safe, ' ', '', [rfReplaceAll]);
     FN := ImgDir + 'kad\' + Safe + '.jpg';
-    if FileExists(FN) then
-    begin
-      LoadMapPicture(FN);
-      LblMap.Caption := 'Участок ' + Kad;
-      Exit;
-    end;
+    if not FileExists(FN) then
+      FN := '';
   end;
-
-  { 2) иконка района, 3) вся карта }
-  Idx := RecordDistrict;
-  LoadMapPicture(ImgDir + 'raion_' + IntToStr(Idx) + '.jpg');
-  case Idx of
-    1: LblMap.Caption := 'Биробиджанский район';
-    2: LblMap.Caption := 'Смидовичский район';
-    3: LblMap.Caption := 'Ленинский район';
-    4: LblMap.Caption := 'Октябрьский район';
-    5: LblMap.Caption := 'Облученский район';
-  else
-    LblMap.Caption := 'Еврейская автономная область';
+  if FN = '' then
+  begin
+    FN := ImgDir + 'raion_' + IntToStr(Idx) + '.jpg';
+    if (Idx > 0) and (not FileExists(FN)) then
+      FN := ImgDir + 'raion_0.jpg';
   end;
-  if Kad <> '' then
-    LblMap.Caption := LblMap.Caption + #13#10 + Kad;
+  LoadMapPicture(FN);
 end;
 
 procedure TForm3.ZaprosDataChange(Sender: TObject; Field: TField);

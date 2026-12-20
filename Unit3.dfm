@@ -190,27 +190,48 @@ object Form3: TForm3
     Left = 784
     Top = 106
     Width = 284
-    Height = 383
+    Height = 300
     Anchors = [akTop, akRight]
     Caption = #1052#1077#1089#1090#1085#1086#1089#1090#1100
     TabOrder = 5
     object ImgMap: TImage
-      Left = 3
-      Top = 66
-      Width = 278
-      Height = 143
+      Left = 6
+      Top = 20
+      Width = 272
+      Height = 170
       Center = True
       Proportional = True
       Stretch = True
     end
     object LblMap: TLabel
-      Left = 43
-      Top = 303
-      Width = 200
+      Left = 6
+      Top = 198
+      Width = 272
       Height = 40
       Alignment = taCenter
       AutoSize = False
       Caption = #1045#1074#1088#1077#1081#1089#1082#1072#1103' '#1072#1074#1090#1086#1085#1086#1084#1085#1072#1103' '#1086#1073#1083#1072#1089#1090#1100
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -16
+      Font.Name = 'Times New Roman'
+      Font.Style = [fsBold]
+      ParentFont = False
+      WordWrap = True
+    end
+    object LblKad: TLabel
+      Left = 6
+      Top = 244
+      Width = 272
+      Height = 32
+      Alignment = taCenter
+      AutoSize = False
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clGrayText
+      Font.Height = -12
+      Font.Name = 'Times New Roman'
+      Font.Style = []
+      ParentFont = False
       WordWrap = True
     end
   end
