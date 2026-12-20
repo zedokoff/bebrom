@@ -350,9 +350,13 @@ begin
   if Dobavlen.ShowModal = mrOk then
   begin
     { запись сохранена - перечитываем таблицу и список участков из MySQL }
+    FLastIcon := '';                         // <-- ДОБАВЛЕНО: картинка участка могла появиться/измениться на диске
     SyncFromServer;
     if (not DataModule4.Zapros.IsEmpty) then
+    begin
       DataModule4.Zapros.Last;               // новая запись - в конце списка
+      UpdateMapIcon;                         // <-- ДОБАВЛЕНО: сразу показать картинку нового участка
+    end;
   end
   else
   begin
@@ -1000,4 +1004,5 @@ begin
 end;
 
 end.
+
 

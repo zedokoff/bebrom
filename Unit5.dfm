@@ -3,7 +3,7 @@ object Dobavlen: TDobavlen
   Top = 170
   Caption = #1044#1086#1073#1072#1074#1083#1077#1085#1080#1077' '#1091#1095#1072#1089#1090#1082#1072
   ClientHeight = 389
-  ClientWidth = 464
+  ClientWidth = 700
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -245,5 +245,65 @@ object Dobavlen: TDobavlen
     Caption = #1054#1090#1084#1077#1085#1072
     TabOrder = 10
     OnClick = Button2Click
+  end
+  object GroupBox1: TGroupBox
+    Left = 472
+    Top = 52
+    Width = 212
+    Height = 300
+    Caption = #1050#1072#1088#1090#1080#1085#1082#1072' '#1091#1095#1072#1089#1090#1082#1072
+    TabOrder = 11
+    object ImgPreview: TImage
+      Left = 6
+      Top = 18
+      Width = 200
+      Height = 130
+      Center = True
+      Proportional = True
+      Stretch = True
+    end
+    object LblPicInfo: TLabel
+      Left = 6
+      Top = 224
+      Width = 200
+      Height = 32
+      AutoSize = False
+      Caption = #1050#1072#1088#1090#1080#1085#1082#1072' '#1085#1077' '#1074#1099#1073#1088#1072#1085#1072
+      WordWrap = True
+    end
+    object LblPicHint: TLabel
+      Left = 6
+      Top = 258
+      Width = 200
+      Height = 36
+      AutoSize = False
+      Caption = #1041#1091#1076#1077#1090' '#1087#1086#1082#1072#1079#1072#1085#1072' '#1074' '#1086#1082#1085#1077' '#171#1059#1095#1072#1089#1090#1082#1080#187' '#1074' '#1088#1072#1084#1082#1077' '#171#1052#1077#1089#1090#1085#1086#1089#1090#1100#187
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clGrayText
+      Font.Height = -11
+      Font.Name = 'MS Sans Serif'
+      Font.Style = []
+      ParentFont = False
+      WordWrap = True
+    end
+    object Button3: TButton
+      Left = 6
+      Top = 156
+      Width = 200
+      Height = 28
+      Caption = #1042#1099#1073#1088#1072#1090#1100' '#1082#1072#1088#1090#1080#1085#1082#1091'...'
+      TabOrder = 0
+      OnClick = Button3Click
+    end
+    object Button4: TButton
+      Left = 6
+      Top = 188
+      Width = 200
+      Height = 28
+      Caption = #1059#1073#1088#1072#1090#1100' '#1082#1072#1088#1090#1080#1085#1082#1091
+      Enabled = False
+      TabOrder = 1
+      OnClick = Button4Click
+    end
   end
 end
