@@ -99,7 +99,7 @@ object Form3: TForm3
   object DBGrid1: TDBGrid
     Left = 8
     Top = 111
-    Width = 840
+    Width = 753
     Height = 413
     Anchors = [akLeft, akTop, akRight, akBottom]
     DataSource = DataModule4.Zapros_sors
@@ -114,7 +114,7 @@ object Form3: TForm3
       item
         Expanded = False
         FieldName = #1050#1072#1076#1072#1089#1090#1088#1086#1074#1099#1081'_'#1085#1086#1084#1077#1088
-        Width = 120
+        Width = 111
         Visible = True
       end
       item
@@ -126,43 +126,43 @@ object Form3: TForm3
       item
         Expanded = False
         FieldName = #1055#1083#1086#1097#1072#1076#1100'_S'#1082#1084'2'
-        Width = 80
+        Width = 85
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1055#1083#1086#1097#1072#1076#1100'_S'#1075#1072
-        Width = 80
+        Width = 76
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1047#1072#1085#1103#1090#1086
-        Width = 60
+        Width = 42
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1050#1091#1083#1100#1090#1091#1088#1072
-        Width = 90
+        Width = 57
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1057#1086#1073#1089#1090#1074#1077#1085#1080#1082'_'#1050#1060#1061
-        Width = 110
+        Width = 98
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1057#1086#1089#1090#1086#1103#1085#1080#1077
-        Width = 90
+        Width = 61
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1056#1072#1081#1086#1085#1099'_'#1041#1080#1088#1086#1073#1080#1076#1078#1072#1085#1072
-        Width = 100
+        Width = 122
         Visible = True
       end>
   end
@@ -187,25 +187,25 @@ object Form3: TForm3
     OnClick = BitBtn4Click
   end
   object GroupBox2: TGroupBox
-    Left = 856
-    Top = 111
-    Width = 212
-    Height = 200
+    Left = 784
+    Top = 106
+    Width = 284
+    Height = 383
     Anchors = [akTop, akRight]
     Caption = #1052#1077#1089#1090#1085#1086#1089#1090#1100
     TabOrder = 5
     object ImgMap: TImage
-      Left = 6
-      Top = 18
-      Width = 200
-      Height = 130
+      Left = 3
+      Top = 66
+      Width = 278
+      Height = 143
       Center = True
       Proportional = True
       Stretch = True
     end
     object LblMap: TLabel
-      Left = 6
-      Top = 154
+      Left = 43
+      Top = 303
       Width = 200
       Height = 40
       Alignment = taCenter
