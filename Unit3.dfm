@@ -144,25 +144,25 @@ object Form3: TForm3
       item
         Expanded = False
         FieldName = #1050#1091#1083#1100#1090#1091#1088#1072
-        Width = 57
+        Width = 65
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1057#1086#1073#1089#1090#1074#1077#1085#1080#1082'_'#1050#1060#1061
-        Width = 98
+        Width = 110
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1057#1086#1089#1090#1086#1103#1085#1080#1077
-        Width = 61
+        Width = 78
         Visible = True
       end
       item
         Expanded = False
         FieldName = #1056#1072#1081#1086#1085#1099'_'#1041#1080#1088#1086#1073#1080#1076#1078#1072#1085#1072
-        Width = 122
+        Width = 147
         Visible = True
       end>
   end
@@ -204,7 +204,7 @@ object Form3: TForm3
       Stretch = True
     end
     object LblMap: TLabel
-      Left = 6
+      Left = 9
       Top = 198
       Width = 272
       Height = 40
@@ -220,7 +220,7 @@ object Form3: TForm3
       WordWrap = True
     end
     object LblKad: TLabel
-      Left = 6
+      Left = 9
       Top = 244
       Width = 272
       Height = 32
